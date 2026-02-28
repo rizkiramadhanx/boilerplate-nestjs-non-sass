@@ -16,13 +16,19 @@ export class RegistrationEventsService {
   ) {}
 
   async create(dto: CreateRegistrationEventDto) {
+    const now = new Date();
+    const expiredAt = dto.expired_at
+      ? new Date(dto.expired_at)
+      : new Date(now.getTime() + 12 * 60 * 60 * 1000);
     const reg = this.registrationRepo.create({
       eventCategoryId: dto.event_category_id,
       name: dto.name,
       phone: dto.phone,
-      expiredAt: dto.expired_at ? new Date(dto.expired_at) : null,
-      timeReregistration: dto.time_reregistration ?? null,
-      status: dto.status ?? null,
+      expiredAt,
+      timeReregistration: dto.time_reregistration
+        ? new Date(dto.time_reregistration)
+        : null,
+      status: dto.status ?? 'pending',
     });
     const saved = await this.registrationRepo.save(reg);
     return instanceToPlain(plainToInstance(RegistrationEventEntity, saved), {
@@ -95,7 +101,9 @@ export class RegistrationEventsService {
     if (dto.expired_at !== undefined)
       reg.expiredAt = dto.expired_at ? new Date(dto.expired_at) : null;
     if (dto.time_reregistration !== undefined)
-      reg.timeReregistration = dto.time_reregistration;
+      reg.timeReregistration = dto.time_reregistration
+        ? new Date(dto.time_reregistration)
+        : null;
     if (dto.status !== undefined) reg.status = dto.status;
 
     const updated = await this.registrationRepo.save(reg);

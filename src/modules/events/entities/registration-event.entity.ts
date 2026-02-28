@@ -32,9 +32,9 @@ export class RegistrationEventEntity {
   @Expose({ name: 'expired_at' })
   expiredAt: Date | null;
 
-  @Column({ name: 'time_reregistration', type: 'time', nullable: true })
+  @Column({ name: 'time_reregistration', type: 'timestamp', nullable: true })
   @Expose({ name: 'time_reregistration' })
-  timeReregistration: string | null;
+  timeReregistration: Date | null;
 
   @Column({ type: 'varchar', length: 50, nullable: true })
   @Expose({ name: 'status' })

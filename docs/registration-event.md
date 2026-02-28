@@ -12,25 +12,26 @@ CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint m
 
 ### Request Body
 
+Cukup kirim `event_category_id`, `name`, dan `phone`. Field lain otomatis.
+
 ```json
 {
   "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
   "name": "Budi Santoso",
-  "phone": "08123456789",
-  "expired_at": "2025-10-14T23:59:59.000Z",
-  "time_reregistration": "08:00:00",
-  "status": "pending"
+  "phone": "08123456789"
 }
 ```
 
-| Field               | Tipe        | Wajib | Keterangan                  |
-| ------------------- | ----------- | ----- | --------------------------- |
-| event_category_id   | string (UUID) | ✅  | ID event category           |
-| name                | string      | ✅    | Nama peserta, max 255       |
-| phone               | string      | ✅    | No. telepon, max 50         |
-| expired_at          | string      | -     | ISO datetime (batas bayar)  |
-| time_reregistration | string      | -     | Waktu daftar ulang (time)   |
-| status              | string      | -     | Status, max 50              |
+| Field               | Tipe       | Wajib | Keterangan                                                                 |
+| ------------------- | ---------- | ----- | -------------------------------------------------------------------------- |
+| event_category_id   | string (UUID) | ✅  | ID event category                                                          |
+| name                | string     | ✅    | Nama peserta, max 255                                                      |
+| phone               | string     | ✅    | No. telepon, max 50                                                        |
+| expired_at          | string     | -     | ISO datetime (batas bayar). **Tidak perlu dikirim:** otomatis +12 jam dari waktu dibuat. |
+| time_reregistration | string     | -     | ISO datetime (waktu daftar ulang). **Tidak perlu dikirim:** default null.  |
+| status              | string     | -     | **Tidak perlu dikirim:** otomatis **pending**.                             |
+
+**Catatan:** Saat create, `expired_at` = waktu dibuat + 12 jam, `time_reregistration` = null, `status` = **pending**.
 
 ### Response
 
@@ -44,10 +45,10 @@ CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint m
     "name": "Budi Santoso",
     "phone": "08123456789",
     "expired_at": "2025-10-14T23:59:59.000Z",
-    "time_reregistration": "08:00:00",
+    "time_reregistration": null,
     "status": "pending",
-    "created_at": "...",
-    "updated_at": "..."
+    "created_at": "2025-10-14T12:00:00.000Z",
+    "updated_at": "2025-10-14T12:00:00.000Z"
   }
 }
 ```
@@ -85,11 +86,11 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
       "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
       "name": "Budi Santoso",
       "phone": "08123456789",
-      "expired_at": "...",
-      "time_reregistration": "08:00:00",
+      "expired_at": "2025-10-14T23:59:59.000Z",
+      "time_reregistration": null,
       "status": "pending",
-      "created_at": "...",
-      "updated_at": "...",
+      "created_at": "2025-10-14T12:00:00.000Z",
+      "updated_at": "2025-10-14T12:00:00.000Z",
       "event_category": { "id": "550e8400-e29b-41d4-a716-446655440020", "name": "Kategori Dewasa" }
     }
   ],
@@ -119,11 +120,11 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
     "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
     "name": "Budi Santoso",
     "phone": "08123456789",
-    "expired_at": "...",
-    "time_reregistration": "08:00:00",
+    "expired_at": "2025-10-14T23:59:59.000Z",
+    "time_reregistration": null,
     "status": "pending",
-    "created_at": "...",
-    "updated_at": "...",
+    "created_at": "2025-10-14T12:00:00.000Z",
+    "updated_at": "2025-10-14T12:00:00.000Z",
     "event_category": { "id": "550e8400-e29b-41d4-a716-446655440020", "name": "Kategori Dewasa" }
   }
 }
@@ -145,9 +146,12 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
   "name": "Budi Santoso Updated",
   "phone": "08199887766",
   "expired_at": "2025-10-15T23:59:59.000Z",
+  "time_reregistration": "2025-10-16T08:00:00.000Z",
   "status": "paid"
 }
 ```
+
+`expired_at` dan `time_reregistration` dalam format ISO datetime.
 
 ### Response
 
