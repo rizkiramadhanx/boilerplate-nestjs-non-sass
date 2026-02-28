@@ -38,6 +38,10 @@ const ACTION_ROLES = [
       'registration_event:delete',
     ],
   },
+  {
+    name: 'log',
+    actions: ['log:read'],
+  },
 ];
 
 export default ACTION_ROLES;
