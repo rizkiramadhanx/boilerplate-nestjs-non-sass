@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike, FindOptionsWhere } from 'typeorm';
 import { instanceToPlain, plainToInstance } from 'class-transformer';
@@ -21,6 +22,7 @@ export class RegistrationEventsService {
     private readonly registrationRepo: Repository<RegistrationEventEntity>,
     @InjectRepository(EventCategoryEntity)
     private readonly eventCategoryRepo: Repository<EventCategoryEntity>,
+    private readonly configService: ConfigService,
   ) {}
 
   /**
@@ -65,9 +67,9 @@ export class RegistrationEventsService {
       await this.ensurePaidSlotAvailable(dto.event_category_id);
     }
     const now = new Date();
-    const expiredAt = dto.expired_at
-      ? new Date(dto.expired_at)
-      : new Date(now.getTime() + 12 * 60 * 60 * 1000);
+    const expiryHours =
+      Number(this.configService.get('REGISTRATION_EXPIRY_HOURS')) || 12;
+    const expiredAt = new Date(now.getTime() + expiryHours * 60 * 60 * 1000);
     const reg = this.registrationRepo.create({
       eventCategoryId: dto.event_category_id,
       name: dto.name,
@@ -146,8 +148,7 @@ export class RegistrationEventsService {
       reg.eventCategoryId = dto.event_category_id;
     if (dto.name !== undefined) reg.name = dto.name;
     if (dto.phone !== undefined) reg.phone = dto.phone;
-    if (dto.expired_at !== undefined)
-      reg.expiredAt = dto.expired_at ? new Date(dto.expired_at) : null;
+
     if (dto.time_reregistration !== undefined)
       reg.timeReregistration = dto.time_reregistration
         ? new Date(dto.time_reregistration)

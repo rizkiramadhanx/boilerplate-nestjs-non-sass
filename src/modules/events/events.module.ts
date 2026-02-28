@@ -9,6 +9,7 @@ import { EventsService } from './events.service';
 import { EventsUploadService } from './events-upload.service';
 import { EventCategoriesService } from './event-categories.service';
 import { RegistrationEventsService } from './registration-events.service';
+import { RegistrationEventsCron } from './registration-events.cron';
 import { EventsController } from './events.controller';
 import { EventCategoriesController } from './event-categories.controller';
 import { RegistrationEventsController } from './registration-events.controller';
@@ -35,6 +36,7 @@ import { LogsModule } from '../logs/logs.module';
     EventsUploadService,
     EventCategoriesService,
     RegistrationEventsService,
+    RegistrationEventsCron,
   ],
   exports: [
     TypeOrmModule,

@@ -1,18 +1,21 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, ILike, FindOptionsWhere } from 'typeorm';
 import { instanceToPlain, plainToInstance } from 'class-transformer';
-import { EventCategoryEntity } from './entities/event-category.entity';
-import { CreateEventCategoryDto } from './dto/create-event-category.dto';
-import { UpdateEventCategoryDto } from './dto/update-event-category.dto';
+import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { ResponseMeta } from '../../common/type/response';
+import { CreateEventCategoryDto } from './dto/create-event-category.dto';
+import { UpdateEventCategoryDto } from './dto/update-event-category.dto';
+import { EventCategoryEntity } from './entities/event-category.entity';
+import { RegistrationEventEntity } from './entities/registration-event.entity';
 
 @Injectable()
 export class EventCategoriesService {
   constructor(
     @InjectRepository(EventCategoryEntity)
     private readonly categoryRepo: Repository<EventCategoryEntity>,
+    @InjectRepository(RegistrationEventEntity)
+    private readonly registrationRepo: Repository<RegistrationEventEntity>,
   ) {}
 
   async create(dto: CreateEventCategoryDto) {
@@ -28,6 +31,7 @@ export class EventCategoriesService {
       where: { id: saved.id },
       relations: ['event'],
     });
+
     const plain = instanceToPlain(
       plainToInstance(EventCategoryEntity, withEvent ?? saved),
       { excludeExtraneousValues: true },
@@ -96,11 +100,8 @@ export class EventCategoriesService {
     const category = await this.categoryRepo.findOne({ where: { id } });
     if (!category) throw new NotFoundException('Event category not found');
 
-    if (dto.event_id !== undefined) category.eventId = dto.event_id;
     if (dto.name !== undefined) category.name = dto.name;
     if (dto.price !== undefined) category.price = dto.price;
-    if (dto.max_participant !== undefined)
-      category.maxParticipant = dto.max_participant;
     if (dto.description !== undefined) category.description = dto.description;
 
     const updated = await this.categoryRepo.save(category);

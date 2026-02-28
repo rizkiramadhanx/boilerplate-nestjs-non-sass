@@ -2,7 +2,6 @@ import {
   IsString,
   IsNotEmpty,
   IsOptional,
-  IsDateString,
   IsUUID,
   IsEnum,
   MaxLength,
@@ -22,10 +21,6 @@ export class CreateRegistrationEventDto {
   @IsNotEmpty()
   @MaxLength(50)
   phone: string;
-
-  @IsDateString()
-  @IsOptional()
-  expired_at?: string;
 
   @IsString()
   @IsOptional()
