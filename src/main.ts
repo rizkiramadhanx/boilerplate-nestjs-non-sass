@@ -30,7 +30,7 @@ async function bootstrap() {
         'http://127.0.0.1:5173',
 
         // development
-        'https://kubix.qiblat.my.id',
+        'https://dashboard.kubikcreative.my.id',
       ];
 
       if (allowedOrigins.includes(origin)) {
