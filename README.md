@@ -1,6 +1,6 @@
-# Kubik Boilerplate — Backend Nestjs
+# Gantangan Service — Backend NestJS
 
-Backend **NestJS** untuk aplikasi toko emas (Kubix). Menggunakan **PostgreSQL** dengan **TypeORM**, autentikasi JWT, sistem role & permission, serta modul produk, kategori, user, dan outlet.
+Backend **NestJS** untuk aplikasi Gantangan. Menggunakan **PostgreSQL** dengan **TypeORM**, autentikasi JWT, sistem role & permission, serta modul event, event-category, registration-event, user, kategori, dan role.
 
 ## Daftar Isi
 
@@ -18,8 +18,8 @@ Backend **NestJS** untuk aplikasi toko emas (Kubix). Menggunakan **PostgreSQL** 
 ## Fitur
 
 - **Autentikasi**: Register, login, refresh token, verifikasi email
-- **Autorisasi**: Role-based access dengan permission (user, product, category, role, dll.)
-- **Modul**: Users, Products, Categories, Roles, Outlets
+- **Autorisasi**: Role-based access dengan permission (user, role, category, event, event_category, registration_event)
+- **Modul**: Users, Roles, Categories, Events, Event Categories, Registration Events
 - **Database**: PostgreSQL + TypeORM (migrations)
 - **Mailer**: Verifikasi email (Nodemailer + Handlebars)
 
@@ -35,7 +35,7 @@ Backend **NestJS** untuk aplikasi toko emas (Kubix). Menggunakan **PostgreSQL** 
 
    ```bash
    git clone <url-repo>
-   cd boilerplate-nestjs-saas
+   cd boilerplate-nestjs-non-saas
    ```
 
 2. Pasang dependensi:
@@ -60,7 +60,7 @@ DB_HOST=localhost
 DB_PORT=5432
 DB_USERNAME=postgres
 DB_PASSWORD=yourpassword
-DB_NAME=kubix_db
+DB_NAME=crudnest
 
 # App
 NODE_ENV=development
@@ -121,15 +121,13 @@ App berjalan di `http://localhost:4000`.
 
 ### Deploy ke VPS (GitHub Actions)
 
-Set secret di repo: `HOST`, `USERNAME`, `PASSWORD`, `DEPLOY_PATH` (opsional: `PORT` untuk SSH).
+Set secret di repo: `HOST`, `USERNAME`, `PASSWORD` (opsional: `PORT` untuk SSH). Path deploy di-hardcode: `/home/ubuntu/production/gantangan-service`.
 
-**Kalau di VPS "gabisa", cek:**
+**Kalau di VPS bermasalah, cek:**
 
-1. **DEPLOY_PATH** — Harus path **absolut** ke folder repo di VPS, contoh: `/home/ubuntu/production/boilerplate-nestjs-non-saas`. Bukan path relatif seperti `production/app` kalau SSH tidak start di home.
+1. **Path** — Repo harus di-clone ke `/home/ubuntu/production/gantangan-service` di VPS.
 2. **.env di VPS** — Di folder project harus ada file `.env` (DB_*, JWT_*, dll). Tanpa ini container bisa crash.
-3. **Database dari container** — App jalan di Docker; `DB_HOST=localhost` di dalam container = container itu sendiri. Kalau database jalan di **VPS (host)**:
-   - Linux: `DB_HOST=172.17.0.1` atau IP host.
-   - Atau jalankan app tanpa Docker di VPS (`npm run start:prod`) dan DB_HOST=localhost boleh.
+3. **Database** — App jalan di Docker; `DB_HOST=localhost` di dalam container = container itu sendiri. Kalau database jalan di **VPS (host)**: gunakan `DB_HOST=172.17.0.1` atau IP host. Atau jalankan app tanpa Docker di VPS (`npm run start:prod`) dan `DB_HOST=localhost` boleh.
 4. **Docker & sudo** — User SSH harus bisa jalankan `sudo docker compose` (user di grup `docker` atau sudoers).
 5. **Port 4000** — Pastikan tidak dipakai proses lain; buka firewall: `sudo ufw allow 4000` (kalau pakai ufw).
 
@@ -181,19 +179,21 @@ Setelah deploy, kalau workflow gagal, buka run yang gagal → step **"Show logs 
   npm run migration:generate -- src/migration/NamaMigrasi
   ```
 
-Panduan lengkap: [guide/migration.md](guide/migration.md).
-
 ## Dokumentasi API
 
-Detail endpoint dan request/response ada di folder `docs/`:
+Semua endpoint memakai prefix **`/api`**. Detail endpoint dan request/response ada di folder `docs/` dan collection Postman di `postman/`.
 
-| Modul      | File                                     | Deskripsi                                  |
-| ---------- | ---------------------------------------- | ------------------------------------------ |
-| Auth       | [docs/auth.md](docs/auth.md)             | Login, register, refresh, verifikasi email |
-| Users      | [docs/users.md](docs/users.md)           | CRUD user, profile                         |
-| Products   | [docs/products.md](docs/products.md)     | CRUD produk                                |
-| Categories | [docs/categories.md](docs/categories.md) | CRUD kategori                              |
-| Roles      | [docs/roles.md](docs/roles.md)           | Manajemen role & permission                |
+| Modul              | File                                               | Deskripsi                    |
+| ------------------ | -------------------------------------------------- | ---------------------------- |
+| Auth               | [docs/auth.md](docs/auth.md)                       | Login, register, refresh, verifikasi email |
+| Users              | [docs/users.md](docs/users.md)                     | CRUD user, profile          |
+| Roles              | [docs/roles.md](docs/roles.md)                     | Manajemen role & permission |
+| Categories         | [docs/categories.md](docs/categories.md)          | CRUD kategori               |
+| Events             | [docs/events.md](docs/events.md)                   | CRUD event                  |
+| Event Category     | [docs/event-category.md](docs/event-category.md)  | CRUD kategori event         |
+| Registration Event | [docs/registration-event.md](docs/registration-event.md) | CRUD pendaftaran event  |
+
+**Postman:** Import `postman/postman_collection.json`. Set `base_url` (default `http://localhost:3000`) dan login via **Auth > Login**; script akan menyimpan `access_token` ke variable collection.
 
 ## Scripts
 

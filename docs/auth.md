@@ -1,27 +1,30 @@
 # 🔐 Auth API Documentation
 
-**Base URL:** `/auth`
+**Base URL:** `/api/auth`
 
-Module autentikasi untuk login, register, dan manajemen token.
+Module autentikasi untuk login, register, refresh token, dan verifikasi email.
 
 ---
 
 ## 📌 Register User
 
-**POST** `/auth/register`
+**POST** `/api/auth/register`
 
 ### Request Body
 
 ```json
 {
   "email": "user@example.com",
-  "username": "username123",
-  "password": "Password123!",
-  "confirmPassword": "Password123!",
-  "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
-  "role_id": "550e8400-e29b-41d4-a716-446655440001"
+  "username": "johndoe",
+  "password": "Password123!"
 }
 ```
+
+| Field    | Tipe   | Wajib | Keterangan        |
+| -------- | ------ | ----- | ------------------ |
+| email    | string | ✅    | Email (unik)       |
+| username | string | ✅    | Min 3, max 50 char |
+| password | string | ✅    | Min 8 karakter     |
 
 ### Response
 
@@ -36,7 +39,7 @@ Module autentikasi untuk login, register, dan manajemen token.
 
 ## 📌 Login User
 
-**POST** `/auth/login`
+**POST** `/api/auth/login`
 
 ### Request Body
 
@@ -54,30 +57,38 @@ Module autentikasi untuk login, register, dan manajemen token.
   "status": 200,
   "message": "Login Success",
   "data": {
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refresh_token": "...",
+    "user": { ... }
   }
 }
 ```
 
-**Note:** Refresh token akan disimpan dalam HTTP-only cookie.
+**Note:** Refresh token dikirim di response body; untuk refresh bisa kirim `refresh_token` di body.
 
 ---
 
 ## 📌 Refresh Token
 
-**POST** `/auth/refresh`
+**POST** `/api/auth/refresh`
 
-### Headers
+### Request Body
 
-```
-Cookie: refresh_token=<refresh_token>
+```json
+{
+  "refresh_token": "<refresh_token_dari_login>"
+}
 ```
 
 ### Response
 
 ```json
 {
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  "status": 200,
+  "message": "Token refreshed",
+  "data": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
 }
 ```
 
@@ -85,7 +96,7 @@ Cookie: refresh_token=<refresh_token>
 
 ## 📌 Logout User
 
-**POST** `/auth/logout`
+**POST** `/api/auth/logout`
 
 ### Headers
 
@@ -106,7 +117,7 @@ Authorization: Bearer <access_token>
 
 ## 📌 Get User Profile
 
-**GET** `/auth/profile`
+**GET** `/api/auth/profile`
 
 ### Headers
 
@@ -121,21 +132,19 @@ Authorization: Bearer <access_token>
   "status": 200,
   "message": "Get profile success",
   "data": {
-    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "id": 1,
     "email": "user@example.com",
-    "username": "username123",
-    "isConfirmed": true,
-    "outlet": {
-      "id": "550e8400-e29b-41d4-a716-446655440000",
-      "name": "Outlet Gaming"
-    },
+    "name": "johndoe",
+    "is_confirmed": true,
+    "created_at": "2025-09-19T08:26:46.000Z",
+    "updated_at": "2025-09-19T08:26:46.000Z",
+    "role_id": 1,
+    "event_id": null,
     "role": {
-      "id": "550e8400-e29b-41d4-a716-446655440001",
-      "name": "admin",
-      "isAdmin": true
-    },
-    "createdAt": "2025-09-19T08:26:46.000Z",
-    "updatedAt": "2025-09-19T08:26:46.000Z"
+      "id": 1,
+      "name": "Admin",
+      "actions": ["role:create", "role:read", "user:read", ...]
+    }
   }
 }
 ```
@@ -144,7 +153,7 @@ Authorization: Bearer <access_token>
 
 ## 📌 Verify Email
 
-**POST** `/auth/verify`
+**POST** `/api/auth/verify`
 
 ### Request Body
 
@@ -167,7 +176,7 @@ Authorization: Bearer <access_token>
 
 ## 📌 Resend Verification Email
 
-**POST** `/auth/resend/verify`
+**POST** `/api/auth/resend/verify`
 
 ### Headers
 
@@ -188,8 +197,8 @@ Authorization: Bearer <access_token>
 
 ## 🛡️ Auth & Middleware
 
-- **Register & Login**: Tidak memerlukan autentikasi
-- **Refresh Token**: Memerlukan refresh token dalam cookie
+- **Register, Login, Verify**: Tidak memerlukan autentikasi
+- **Refresh Token**: Memerlukan body `refresh_token`
 - **Profile, Logout, Resend Verify**: Memerlukan JWT Bearer Token
 
 ---
@@ -210,7 +219,7 @@ Authorization: Bearer <access_token>
 ```json
 {
   "status": 409,
-  "message": "User with this email already exists"
+  "message": "Email already in use"
 }
 ```
 
@@ -228,9 +237,6 @@ Authorization: Bearer <access_token>
 ## 📋 Business Rules
 
 1. **Email Uniqueness**: Email harus unik dalam sistem
-2. **Password Strength**: Password minimal 8 karakter dengan kombinasi huruf, angka, dan simbol
-3. **Email Verification**: User harus verifikasi email sebelum dapat login
-4. **Token Expiry**:
-   - Access token: 15 menit
-   - Refresh token: 3 hari
-5. **Outlet Assignment**: User harus terdaftar ke outlet saat register
+2. **Password Strength**: Password minimal 8 karakter
+3. **Email Verification**: User harus verifikasi email sebelum dapat login (kecuali development)
+4. **Register**: User pertama mendapat role Admin dengan semua actions

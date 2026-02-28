@@ -1,16 +1,16 @@
 # 👑 Roles API Documentation
 
-**Base URL:** `/role`
+**Base URL:** `/api/role`
 
-Semua endpoint di bawah ini **memerlukan autentikasi JWT** dan permission sesuai tabel di bawah.
+Semua endpoint memerlukan **autentikasi JWT** dan permission sesuai tabel di bawah. ID role berupa **integer**. Role memakai **actions** (array string) untuk permission, bukan modules.
 
 ---
 
 ## 📌 Get Available Actions
 
-**GET** `/role/list-action`
+**GET** `/api/role/list-action`
 
-Mengembalikan daftar modul dan aksi yang bisa dipakai untuk konfigurasi role.
+Daftar modul dan action yang bisa di-assign ke role.
 
 ### Response
 
@@ -28,22 +28,20 @@ Mengembalikan daftar modul dan aksi yang bisa dipakai untuk konfigurasi role.
       "actions": ["user:create", "user:read", "user:update", "user:delete"]
     },
     {
-      "name": "product",
-      "actions": [
-        "product:create",
-        "product:read",
-        "product:update",
-        "product:delete"
-      ]
+      "name": "category",
+      "actions": ["category:create", "category:read", "category:update", "category:delete"]
     },
     {
-      "name": "category",
-      "actions": [
-        "category:create",
-        "category:read",
-        "category:update",
-        "category:delete"
-      ]
+      "name": "event",
+      "actions": ["event:create", "event:read", "event:update", "event:delete"]
+    },
+    {
+      "name": "event_category",
+      "actions": ["event_category:create", "event_category:read", "event_category:update", "event_category:delete"]
+    },
+    {
+      "name": "registration_event",
+      "actions": ["registration_event:create", "registration_event:read", "registration_event:update", "registration_event:delete"]
     }
   ]
 }
@@ -51,11 +49,11 @@ Mengembalikan daftar modul dan aksi yang bisa dipakai untuk konfigurasi role.
 
 ---
 
-## 📌 Get All Roles (Outlet)
+## 📌 Get All Roles
 
-**GET** `/role`
+**GET** `/api/role`
 
-Mengambil daftar role untuk outlet user yang login, dengan paginasi dan filter nama.
+Paginasi dan filter nama.
 
 ### Query Parameters
 
@@ -68,7 +66,7 @@ Mengambil daftar role untuk outlet user yang login, dengan paginasi dan filter n
 ### Example
 
 ```
-GET /role?page=1&limit=10&keyword=Manager
+GET /api/role?page=1&limit=10&keyword=Manager
 ```
 
 ### Response
@@ -79,20 +77,16 @@ GET /role?page=1&limit=10&keyword=Manager
   "message": "Get all roles success",
   "data": [
     {
-      "id": "550e8400-e29b-41d4-a716-446655440001",
-      "name": "Manager",
-      "is_admin": false,
-      "modules": ["user", "product"],
-      "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
+      "id": 1,
+      "name": "Admin",
+      "actions": ["role:create", "role:read", "user:read", "event:read", ...],
       "created_at": "2025-09-19T08:26:46.000Z",
       "updated_at": "2025-09-19T08:26:46.000Z"
     },
     {
-      "id": "550e8400-e29b-41d4-a716-446655440002",
-      "name": "Staff",
-      "is_admin": false,
-      "modules": ["product"],
-      "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
+      "id": 2,
+      "name": "Manager",
+      "actions": ["event:read", "event_category:read", "registration_event:read"],
       "created_at": "2025-09-19T08:27:46.000Z",
       "updated_at": "2025-09-19T08:27:46.000Z"
     }
@@ -110,25 +104,21 @@ GET /role?page=1&limit=10&keyword=Manager
 
 ## 📌 Create Role
 
-**POST** `/role`
-
-Membuat role baru untuk **outlet user yang login**. Outlet diambil dari JWT, tidak dari path/body.
+**POST** `/api/role`
 
 ### Request Body
 
 ```json
 {
   "name": "Manager",
-  "modules": ["user", "product"],
-  "isAdmin": false
+  "actions": ["event:read", "event_category:read", "registration_event:create"]
 }
 ```
 
-| Field    | Tipe    | Wajib | Keterangan                                      |
-| -------- | ------- | ----- | ------------------------------------------------ |
-| name     | string  | ✅    | Nama role, max 100 karakter                      |
-| modules  | string[]| ✅    | Array nama modul (min 1, unik)                   |
-| isAdmin  | boolean | -     | Default `false`                                  |
+| Field   | Tipe     | Wajib | Keterangan                          |
+| ------- | -------- | ----- | ----------------------------------- |
+| name    | string   | ✅    | Nama role, max 255 karakter         |
+| actions | string[] | ✅    | Array action (misal `event:read`)   |
 
 ### Response
 
@@ -137,11 +127,9 @@ Membuat role baru untuk **outlet user yang login**. Outlet diambil dari JWT, tid
   "status": 201,
   "message": "Role created",
   "data": {
-    "id": "550e8400-e29b-41d4-a716-446655440001",
+    "id": 2,
     "name": "Manager",
-    "is_admin": false,
-    "modules": ["user", "product"],
-    "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
+    "actions": ["event:read", "event_category:read", "registration_event:create"],
     "created_at": "2025-09-19T08:26:46.000Z",
     "updated_at": "2025-09-19T08:26:46.000Z"
   }
@@ -152,14 +140,14 @@ Membuat role baru untuk **outlet user yang login**. Outlet diambil dari JWT, tid
 
 ## 📌 Get Role Detail
 
-**GET** `/role/:roleId`
+**GET** `/api/role/:roleId`
 
-Mengambil detail satu role berdasarkan ID.
+`roleId` berupa integer.
 
 ### Example
 
 ```
-GET /role/550e8400-e29b-41d4-a716-446655440001
+GET /api/role/1
 ```
 
 ### Response
@@ -168,17 +156,13 @@ GET /role/550e8400-e29b-41d4-a716-446655440001
 {
   "status": 200,
   "message": "Role detail",
-  "data": [
-    {
-      "id": "550e8400-e29b-41d4-a716-446655440001",
-      "name": "Manager",
-      "is_admin": false,
-      "modules": ["user", "product"],
-      "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
-      "created_at": "2025-09-19T08:26:46.000Z",
-      "updated_at": "2025-09-19T08:26:46.000Z"
-    }
-  ]
+  "data": {
+    "id": 1,
+    "name": "Admin",
+    "actions": ["role:create", "role:read", "user:read", ...],
+    "created_at": "2025-09-19T08:26:46.000Z",
+    "updated_at": "2025-09-19T08:26:46.000Z"
+  }
 }
 ```
 
@@ -186,17 +170,16 @@ GET /role/550e8400-e29b-41d4-a716-446655440001
 
 ## 📌 Update Role
 
-**PATCH** `/role/:roleId`
+**PATCH** `/api/role/:roleId`
+
+Semua field opsional. Role dengan nama "Admin" tidak boleh di-update (403).
 
 ### Request Body
-
-Semua field opsional; hanya field yang dikirim yang di-update.
 
 ```json
 {
   "name": "Senior Manager",
-  "modules": ["user", "product", "category"],
-  "isAdmin": false
+  "actions": ["event:read", "event:update", "event_category:read", "registration_event:create"]
 }
 ```
 
@@ -207,13 +190,11 @@ Semua field opsional; hanya field yang dikirim yang di-update.
   "status": 200,
   "message": "Role updated",
   "data": {
-    "id": "550e8400-e29b-41d4-a716-446655440001",
+    "id": 2,
     "name": "Senior Manager",
-    "is_admin": false,
-    "modules": ["user", "product", "category"],
-    "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
-    "created_at": "2025-09-19T08:26:46.000Z",
-    "updated_at": "2025-09-19T08:30:46.000Z"
+    "actions": ["event:read", "event:update", ...],
+    "created_at": "...",
+    "updated_at": "..."
   }
 }
 ```
@@ -222,12 +203,14 @@ Semua field opsional; hanya field yang dikirim yang di-update.
 
 ## 📌 Delete Role
 
-**DELETE** `/role/:roleId`
+**DELETE** `/api/role/:roleId`
+
+Role dengan nama "Admin" tidak boleh dihapus (403).
 
 ### Example
 
 ```
-DELETE /role/550e8400-e29b-41d4-a716-446655440001
+DELETE /api/role/2
 ```
 
 ### Response
@@ -242,72 +225,41 @@ DELETE /role/550e8400-e29b-41d4-a716-446655440001
 
 ---
 
-## 🛡️ Auth & Guard
-
-- **JWT**: Semua endpoint memerlukan header:
-
-  ```
-  Authorization: Bearer <token>
-  ```
-
-- **Permission**: Dibatasi oleh `PermissionsGuard` dengan permission per endpoint (lihat tabel di bawah).
-
----
-
 ## 🔐 Permissions Required
 
-| Endpoint                 | Permission   |
-| ------------------------ | ------------ |
-| `GET /role/list-action` | (tidak ada)  |
-| `GET /role`             | `role:read`  |
-| `POST /role`            | `role:create`|
-| `GET /role/:roleId`     | `role:read`  |
-| `PATCH /role/:roleId`   | `role:update`|
-| `DELETE /role/:roleId`  | `role:delete`|
+| Endpoint              | Permission    |
+| --------------------- | ------------- |
+| `GET /api/role/list-action` | (tanpa permission) |
+| `GET /api/role`       | `role:read`   |
+| `POST /api/role`      | `role:create` |
+| `GET /api/role/:roleId` | `role:read` |
+| `PATCH /api/role/:roleId` | `role:update` |
+| `DELETE /api/role/:roleId` | `role:delete` |
 
 ---
 
 ## 📋 Business Rules
 
-1. **Outlet-based**: Role selalu terikat ke outlet; create/list/detail/update/delete hanya untuk outlet user yang login.
-2. **Create**: Role dibuat untuk `user.outlet.id` dari JWT, bukan dari path atau body.
-3. **Update/Delete**: Hanya role yang `outlet_id`-nya sama dengan outlet user yang boleh diubah/hapus.
-4. **Admin role**: Role dengan `is_admin: true` tidak boleh dihapus (403).
-5. **Modules**: Nilai `modules` harus sesuai modul yang ada di `list-action` (role, user, product, category).
+1. **Admin role**: Role dengan `name === "Admin"` tidak boleh di-update maupun di-delete.
+2. **Actions**: Nilai harus sesuai format `module:action` dari `GET /api/role/list-action`.
 
 ---
 
 ## ⚠️ Error Responses
-
-### Conflict (409)
-
-```json
-{
-  "status": 409,
-  "message": "Failed to create role"
-}
-```
 
 ### Forbidden (403)
 
 ```json
 {
   "status": 403,
-  "message": "Outlet mismatch"
+  "message": "Admin tidak boleh diganti"
 }
 ```
 
 ```json
 {
   "status": 403,
-  "message": "Cross-outlet access forbidden"
-}
-```
-
-```json
-{
-  "status": 403,
-  "message": "Admin role cannot be deleted"
+  "message": "Admin tidak boleh dihapus"
 }
 ```
 
@@ -319,44 +271,3 @@ DELETE /role/550e8400-e29b-41d4-a716-446655440001
   "message": "Role not found"
 }
 ```
-
-```json
-{
-  "status": 404,
-  "message": "Outlet not found"
-}
-```
-
-### Validation Error (400)
-
-```json
-{
-  "status": 400,
-  "message": "Validation failed",
-  "errors": [
-    {
-      "field": "name",
-      "message": "name should not be empty"
-    },
-    {
-      "field": "modules",
-      "message": "modules must be an array"
-    }
-  ]
-}
-```
-
----
-
-## 📝 Available Modules
-
-Modul yang bisa dipakai di `modules` (sesuai `GET /role/list-action`):
-
-| Modul     | Keterangan        | Aksi dasar                          |
-| --------- | ----------------- | ------------------------------------ |
-| **role**  | Manajemen role    | create, read, update, delete         |
-| **user**  | Manajemen user    | create, read, update, delete         |
-| **product** | Manajemen produk | create, read, update, delete         |
-| **category** | Manajemen kategori | create, read, update, delete     |
-
-Setiap aksi dalam format: `{module}:{action}` (contoh: `role:read`, `product:create`).

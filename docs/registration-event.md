@@ -1,0 +1,203 @@
+# 📝 Registration Event API Documentation
+
+**Base URL:** `/api/registration-event`
+
+CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint memerlukan **autentikasi JWT** dan permission `registration_event:*`. ID berupa **integer**.
+
+---
+
+## 📌 Create Registration Event
+
+**POST** `/api/registration-event`
+
+### Request Body
+
+```json
+{
+  "event_category_id": 1,
+  "name": "Budi Santoso",
+  "phone": "08123456789",
+  "expired_at": "2025-10-14T23:59:59.000Z",
+  "time_reregistration": "08:00:00",
+  "status": "pending"
+}
+```
+
+| Field               | Tipe   | Wajib | Keterangan              |
+| ------------------- | ------ | ----- | ----------------------- |
+| event_category_id   | number | ✅    | ID event category       |
+| name                | string | ✅    | Nama peserta, max 255   |
+| phone               | string | ✅    | No. telepon, max 50     |
+| expired_at          | string | -     | ISO datetime (batas bayar) |
+| time_reregistration | string | -     | Waktu daftar ulang (time) |
+| status              | string | -     | Status, max 50           |
+
+### Response
+
+```json
+{
+  "status": 201,
+  "message": "Registration event created successfully",
+  "data": {
+    "id": 1,
+    "event_category_id": 1,
+    "name": "Budi Santoso",
+    "phone": "08123456789",
+    "expired_at": "2025-10-14T23:59:59.000Z",
+    "time_reregistration": "08:00:00",
+    "status": "pending",
+    "created_at": "...",
+    "updated_at": "..."
+  }
+}
+```
+
+---
+
+## 📌 Get All Registration Events
+
+**GET** `/api/registration-event`
+
+### Query Parameters
+
+| Parameter           | Tipe   | Default | Keterangan           |
+| ------------------- | ------ | ------- | -------------------- |
+| `page`              | number | 1       | Halaman              |
+| `limit`             | number | 10      | Jumlah per halaman    |
+| `keyword`           | string | -       | Filter nama          |
+| `event_category_id` | number | -       | Filter by event category |
+
+### Example
+
+```
+GET /api/registration-event?page=1&limit=10&event_category_id=1
+```
+
+### Response
+
+```json
+{
+  "status": 200,
+  "message": "Get all registration events success",
+  "data": [
+    {
+      "id": 1,
+      "event_category_id": 1,
+      "name": "Budi Santoso",
+      "phone": "08123456789",
+      "expired_at": "...",
+      "time_reregistration": "08:00:00",
+      "status": "pending",
+      "created_at": "...",
+      "updated_at": "...",
+      "event_category": { "id": 1, "name": "Kategori Dewasa" }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 1,
+    "total_page": 1
+  }
+}
+```
+
+---
+
+## 📌 Get Registration Event By ID
+
+**GET** `/api/registration-event/:id`
+
+### Response
+
+```json
+{
+  "status": 200,
+  "message": "Get registration event success",
+  "data": {
+    "id": 1,
+    "event_category_id": 1,
+    "name": "Budi Santoso",
+    "phone": "08123456789",
+    "expired_at": "...",
+    "time_reregistration": "08:00:00",
+    "status": "pending",
+    "created_at": "...",
+    "updated_at": "...",
+    "event_category": { "id": 1, "name": "Kategori Dewasa" }
+  }
+}
+```
+
+---
+
+## 📌 Update Registration Event
+
+**PATCH** `/api/registration-event/:id`
+
+Semua field opsional.
+
+### Request Body
+
+```json
+{
+  "event_category_id": 1,
+  "name": "Budi Santoso Updated",
+  "phone": "08199887766",
+  "expired_at": "2025-10-15T23:59:59.000Z",
+  "status": "paid"
+}
+```
+
+### Response
+
+```json
+{
+  "status": 200,
+  "message": "Registration event updated successfully",
+  "data": { ... }
+}
+```
+
+---
+
+## 📌 Delete Registration Event
+
+**DELETE** `/api/registration-event/:id`
+
+### Response
+
+```json
+{
+  "status": 200,
+  "message": "Registration event deleted successfully",
+  "data": {
+    "message": "Registration event deleted successfully"
+  }
+}
+```
+
+---
+
+## 🔐 Permissions
+
+| Endpoint                       | Permission                |
+| ------------------------------ | ------------------------- |
+| `GET /api/registration-event`  | `registration_event:read` |
+| `GET /api/registration-event/:id` | `registration_event:read` |
+| `POST /api/registration-event` | `registration_event:create` |
+| `PATCH /api/registration-event/:id` | `registration_event:update` |
+| `DELETE /api/registration-event/:id` | `registration_event:delete` |
+
+---
+
+## ⚠️ Error Responses
+
+### Not Found (404)
+
+```json
+{
+  "status": 404,
+  "message": "Registration event not found"
+}
+```

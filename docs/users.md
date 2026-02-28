@@ -1,29 +1,29 @@
 # 👤 User API Documentation
 
-**Base URL:** `/user`
+**Base URL:** `/api/user`
 
-Semua endpoint memerlukan **autentikasi JWT** dan permission sesuai tabel di bawah.
+Semua endpoint memerlukan **autentikasi JWT** dan permission sesuai tabel di bawah. ID user dan role berupa **integer**.
 
 ---
 
 ## 📌 Get All Users
 
-**GET** `/user`
+**GET** `/api/user`
 
-Mengambil daftar user untuk outlet user yang login, dengan paginasi dan filter nama.
+Daftar user dengan paginasi dan filter nama.
 
 ### Query Parameters
 
-| Parameter | Tipe   | Default | Keterangan                         |
-| --------- | ------ | ------- | ---------------------------------- |
-| `page`    | number | 1       | Halaman                            |
-| `limit`   | number | 10      | Jumlah per halaman                 |
-| `keyword` | string | -       | Filter nama user (case-insensitive) |
+| Parameter | Tipe   | Default | Keterangan                 |
+| --------- | ------ | ------- | -------------------------- |
+| `page`    | number | 1       | Halaman                    |
+| `limit`   | number | 10      | Jumlah per halaman          |
+| `keyword` | string | -       | Filter nama (case-insensitive) |
 
 ### Example
 
 ```
-GET /user?page=1&limit=10&keyword=John
+GET /api/user?page=1&limit=10&keyword=John
 ```
 
 ### Response
@@ -34,18 +34,16 @@ GET /user?page=1&limit=10&keyword=John
   "message": "Get All user success",
   "data": [
     {
-      "id": "550e8400-e29b-41d4-a716-446655440001",
+      "id": 1,
       "name": "John Doe",
       "email": "john@example.com",
-      "picture": null,
       "created_at": "2025-09-19T08:26:46.000Z",
       "updated_at": "2025-09-19T08:26:46.000Z",
-      "role_id": "550e8400-e29b-41d4-a716-446655440002",
-      "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
+      "role_id": 1,
       "role": {
-        "id": "550e8400-e29b-41d4-a716-446655440002",
-        "name": "Manager",
-        "isAdmin": false
+        "id": 1,
+        "name": "Admin",
+        "actions": ["role:create", "role:read", "user:read", ...]
       }
     }
   ],
@@ -62,14 +60,14 @@ GET /user?page=1&limit=10&keyword=John
 
 ## 📌 Get User By ID
 
-**GET** `/user/:id`
+**GET** `/api/user/:id`
 
-Mengambil detail satu user berdasarkan ID. User non-admin hanya bisa mengakses user dalam outlet yang sama.
+`id` berupa integer.
 
 ### Example
 
 ```
-GET /user/550e8400-e29b-41d4-a716-446655440001
+GET /api/user/1
 ```
 
 ### Response
@@ -79,19 +77,18 @@ GET /user/550e8400-e29b-41d4-a716-446655440001
   "status": 200,
   "message": "Get user success",
   "data": {
-    "id": "550e8400-e29b-41d4-a716-446655440001",
+    "id": 1,
     "name": "John Doe",
     "email": "john@example.com",
-    "is_confirmed": false,
-    "picture": null,
+    "is_confirmed": true,
     "created_at": "2025-09-19T08:26:46.000Z",
     "updated_at": "2025-09-19T08:26:46.000Z",
-    "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
-    "role_id": "550e8400-e29b-41d4-a716-446655440002",
+    "role_id": 1,
+    "event_id": null,
     "role": {
-      "id": "550e8400-e29b-41d4-a716-446655440002",
-      "name": "Manager",
-      "isAdmin": false
+      "id": 1,
+      "name": "Admin",
+      "actions": ["role:create", "role:read", ...]
     }
   }
 }
@@ -101,9 +98,7 @@ GET /user/550e8400-e29b-41d4-a716-446655440001
 
 ## 📌 Create User
 
-**POST** `/user`
-
-Membuat user baru di **outlet user yang login**. Outlet diambil dari JWT.
+**POST** `/api/user`
 
 ### Request Body
 
@@ -113,19 +108,17 @@ Membuat user baru di **outlet user yang login**. Outlet diambil dari JWT.
   "email": "jane@example.com",
   "password": "Password123!",
   "confirmPassword": "Password123!",
-  "role_id": "550e8400-e29b-41d4-a716-446655440002",
-  "picture": "https://example.com/photo.jpg"
+  "role_id": 1
 }
 ```
 
-| Field            | Tipe   | Wajib | Keterangan                    |
-| ---------------- | ------ | ----- | ----------------------------- |
-| name             | string | ✅    | Nama user                     |
-| email            | string | ✅    | Email (unik)                  |
-| password         | string | ✅    | Min 8 karakter                |
-| confirmPassword  | string | ✅    | Harus sama dengan password    |
-| role_id          | UUID   | -     | ID role (opsional)            |
-| picture          | string | -     | URL foto profil               |
+| Field           | Tipe   | Wajib | Keterangan               |
+| --------------- | ------ | ----- | ------------------------ |
+| name            | string | ✅    | Nama user                |
+| email           | string | ✅    | Email (unik)             |
+| password        | string | ✅    | Min 8 karakter           |
+| confirmPassword | string | ✅    | Harus sama dengan password |
+| role_id         | number | -     | ID role (integer)        |
 
 ### Response
 
@@ -134,15 +127,13 @@ Membuat user baru di **outlet user yang login**. Outlet diambil dari JWT.
   "status": 201,
   "message": "User created successfully",
   "data": {
-    "id": "550e8400-e29b-41d4-a716-446655440003",
+    "id": 2,
     "name": "Jane Doe",
     "email": "jane@example.com",
     "is_confirmed": false,
-    "picture": "https://example.com/photo.jpg",
     "created_at": "2025-09-19T09:00:00.000Z",
     "updated_at": "2025-09-19T09:00:00.000Z",
-    "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
-    "role_id": "550e8400-e29b-41d4-a716-446655440002"
+    "role_id": 1
   }
 }
 ```
@@ -151,9 +142,9 @@ Membuat user baru di **outlet user yang login**. Outlet diambil dari JWT.
 
 ## 📌 Update User
 
-**PUT** `/user/:id`
+**PUT** `/api/user/:id`
 
-Mengubah data user. Semua field opsional; hanya field yang dikirim yang di-update. User non-admin hanya bisa mengubah user dalam outlet yang sama.
+Semua field opsional; hanya field yang dikirim yang di-update.
 
 ### Request Body
 
@@ -162,20 +153,16 @@ Mengubah data user. Semua field opsional; hanya field yang dikirim yang di-updat
   "name": "Jane Updated",
   "email": "jane.new@example.com",
   "password": "NewPassword123!",
-  "role_id": "550e8400-e29b-41d4-a716-446655440004",
-  "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
-  "picture": "https://example.com/new-photo.jpg"
+  "role_id": 2
 }
 ```
 
-| Field     | Tipe   | Wajib | Keterangan     |
-| --------- | ------ | ----- | --------------- |
-| name      | string | -     | Nama user       |
-| email     | string | -     | Email (unik)    |
-| password  | string | -     | Min 8 karakter  |
-| role_id   | UUID   | -     | ID role         |
-| outlet_id | UUID   | -     | ID outlet       |
-| picture   | string | -     | URL foto profil |
+| Field    | Tipe   | Wajib | Keterangan     |
+| -------- | ------ | ----- | -------------- |
+| name     | string | -     | Nama user      |
+| email    | string | -     | Email (unik)   |
+| password | string | -     | Min 8 karakter |
+| role_id  | number | -     | ID role        |
 
 ### Response
 
@@ -183,17 +170,7 @@ Mengubah data user. Semua field opsional; hanya field yang dikirim yang di-updat
 {
   "status": 200,
   "message": "User updated successfully",
-  "data": {
-    "id": "550e8400-e29b-41d4-a716-446655440003",
-    "name": "Jane Updated",
-    "email": "jane.new@example.com",
-    "is_confirmed": false,
-    "picture": "https://example.com/new-photo.jpg",
-    "created_at": "2025-09-19T09:00:00.000Z",
-    "updated_at": "2025-09-19T09:15:00.000Z",
-    "outlet_id": "550e8400-e29b-41d4-a716-446655440000",
-    "role_id": "550e8400-e29b-41d4-a716-446655440004"
-  }
+  "data": { ... }
 }
 ```
 
@@ -201,14 +178,12 @@ Mengubah data user. Semua field opsional; hanya field yang dikirim yang di-updat
 
 ## 📌 Delete User
 
-**DELETE** `/user/:id`
-
-Menghapus user. User non-admin hanya bisa menghapus user dalam outlet yang sama.
+**DELETE** `/api/user/:id`
 
 ### Example
 
 ```
-DELETE /user/550e8400-e29b-41d4-a716-446655440003
+DELETE /api/user/2
 ```
 
 ### Response
@@ -227,22 +202,13 @@ DELETE /user/550e8400-e29b-41d4-a716-446655440003
 
 ## 🔐 Permissions Required
 
-| Endpoint        | Permission    |
-| --------------- | ------------- |
-| `GET /user`     | `user:read`   |
-| `GET /user/:id` | `user:read`   |
-| `POST /user`    | `user:create` |
-| `PUT /user/:id` | `user:update` |
-| `DELETE /user/:id` | `user:delete` |
-
----
-
-## 📋 Business Rules
-
-1. **Outlet-based**: User dibuat dan di-scope ke outlet user yang login; list/detail/update/delete hanya untuk user dalam outlet yang sama (kecuali admin).
-2. **Create**: User baru selalu dapat `outlet_id` dari JWT, bukan dari body.
-3. **Update/Delete**: Hanya user yang `outlet_id`-nya sama dengan outlet user yang login yang boleh diubah/hapus (admin bisa sesuai kebijakan).
-4. **Email**: Harus unik; konflik mengembalikan 409.
+| Endpoint         | Permission    |
+| ---------------- | ------------- |
+| `GET /api/user` | `user:read`   |
+| `GET /api/user/:id` | `user:read` |
+| `POST /api/user` | `user:create` |
+| `PUT /api/user/:id` | `user:update` |
+| `DELETE /api/user/:id` | `user:delete` |
 
 ---
 
@@ -272,15 +238,6 @@ DELETE /user/550e8400-e29b-41d4-a716-446655440003
 {
   "status": 400,
   "message": "Validation failed",
-  "errors": [
-    {
-      "field": "email",
-      "message": "email must be an email"
-    },
-    {
-      "field": "password",
-      "message": "password must be longer than or equal to 8 characters"
-    }
-  ]
+  "errors": [ ... ]
 }
 ```
