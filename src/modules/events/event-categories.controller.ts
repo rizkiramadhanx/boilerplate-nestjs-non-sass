@@ -79,6 +79,7 @@ export class EventCategoriesController {
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {
+    console.log('masuk 1');
     try {
       const result = await this.eventCategoriesService.findAll(
         paginationDto,

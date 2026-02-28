@@ -24,11 +24,19 @@ export class EventCategoriesService {
       description: dto.description,
     });
     const saved = await this.categoryRepo.save(category);
-    const plain = instanceToPlain(plainToInstance(EventCategoryEntity, saved), {
-      excludeExtraneousValues: true,
-    }) as Record<string, unknown>;
+    const withEvent = await this.categoryRepo.findOne({
+      where: { id: saved.id },
+      relations: ['event'],
+    });
+    const plain = instanceToPlain(
+      plainToInstance(EventCategoryEntity, withEvent ?? saved),
+      { excludeExtraneousValues: true },
+    ) as Record<string, unknown>;
     plain.created_at = saved.createdAt ?? plain.created_at ?? null;
     plain.updated_at = saved.updatedAt ?? plain.updated_at ?? null;
+    plain.max_participant =
+      saved.maxParticipant ?? plain.max_participant ?? null;
+    plain.event = plain.event ?? null;
     return plain;
   }
 
@@ -56,7 +64,8 @@ export class EventCategoriesService {
       }) as Record<string, unknown>;
       plain.created_at = c.createdAt ?? plain.created_at ?? null;
       plain.updated_at = c.updatedAt ?? plain.updated_at ?? null;
-      if (c.event) plain.event = { id: c.event.id, name: c.event.name };
+      plain.max_participant = c.maxParticipant ?? plain.max_participant ?? null;
+      plain.event = plain.event ?? null;
       return plain;
     });
     const totalPage = Math.ceil(total / limit);
@@ -77,8 +86,9 @@ export class EventCategoriesService {
     ) as Record<string, unknown>;
     plain.created_at = category.createdAt ?? plain.created_at ?? null;
     plain.updated_at = category.updatedAt ?? plain.updated_at ?? null;
-    if (category.event)
-      plain.event = { id: category.event.id, name: category.event.name };
+    plain.max_participant =
+      category.maxParticipant ?? plain.max_participant ?? null;
+    plain.event = plain.event ?? null;
     return plain;
   }
 
@@ -94,11 +104,19 @@ export class EventCategoriesService {
     if (dto.description !== undefined) category.description = dto.description;
 
     const updated = await this.categoryRepo.save(category);
-    const plain = instanceToPlain(plainToInstance(EventCategoryEntity, updated), {
-      excludeExtraneousValues: true,
-    }) as Record<string, unknown>;
+    const withEvent = await this.categoryRepo.findOne({
+      where: { id: updated.id },
+      relations: ['event'],
+    });
+    const plain = instanceToPlain(
+      plainToInstance(EventCategoryEntity, withEvent ?? updated),
+      { excludeExtraneousValues: true },
+    ) as Record<string, unknown>;
     plain.created_at = updated.createdAt ?? plain.created_at ?? null;
     plain.updated_at = updated.updatedAt ?? plain.updated_at ?? null;
+    plain.max_participant =
+      updated.maxParticipant ?? plain.max_participant ?? null;
+    plain.event = plain.event ?? null;
     return plain;
   }
 
