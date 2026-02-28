@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike, FindOptionsWhere } from 'typeorm';
 import { instanceToPlain, plainToInstance } from 'class-transformer';
@@ -33,10 +30,7 @@ export class RegistrationEventsService {
     }) as Record<string, unknown>;
   }
 
-  async findAll(
-    paginationDto: PaginationDto,
-    eventCategoryId?: string,
-  ) {
+  async findAll(paginationDto: PaginationDto, eventCategoryId?: string) {
     const { page = 1, limit = 10, keyword } = paginationDto;
     const skip = (page - 1) * limit;
 

@@ -5,6 +5,7 @@ import {
   IsDateString,
   MaxLength,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class CreateEventDto {
   @IsString()
@@ -29,6 +30,7 @@ export class CreateEventDto {
   @IsString()
   @IsOptional()
   @MaxLength(500)
+  @Transform(({ value }) => (value === '' ? undefined : value))
   image_background?: string;
 
   @IsString()
@@ -38,5 +40,6 @@ export class CreateEventDto {
   @IsString()
   @IsOptional()
   @MaxLength(500)
+  @Transform(({ value }) => (value === '' ? undefined : value))
   brochure?: string;
 }

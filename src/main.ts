@@ -2,13 +2,18 @@ import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
 import { config } from 'dotenv';
+import { join } from 'path';
 import { AppModule } from './app.module';
+import express from 'express';
 
 config();
 
 async function bootstrap() {
   console.log('NODE_ENV:', process.env.NODE_ENV);
   const app = await NestFactory.create(AppModule);
+
+  // Serve uploaded files (e.g. event image_background, brochure)
+  app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
 
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 

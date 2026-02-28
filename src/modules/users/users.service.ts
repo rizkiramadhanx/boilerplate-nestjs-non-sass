@@ -35,7 +35,9 @@ export class UserService {
       name: createUserDto.name ?? null,
       email: createUserDto.email,
       password: hashedPassword,
-      role: createUserDto.role_id ? { id: createUserDto.role_id } as RoleEntity : undefined,
+      role: createUserDto.role_id
+        ? ({ id: createUserDto.role_id } as RoleEntity)
+        : undefined,
     });
 
     const savedUser = await this.userRepository.save(newUser);

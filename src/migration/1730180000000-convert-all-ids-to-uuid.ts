@@ -34,9 +34,7 @@ export class ConvertAllIdsToUuid1730180000000 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "logs" DROP CONSTRAINT IF EXISTS "FK_70c2c3d40d9f661ac502de51349"`,
     );
-    await queryRunner.query(
-      `ALTER TABLE "logs" ADD COLUMN "user_id_new" uuid`,
-    );
+    await queryRunner.query(`ALTER TABLE "logs" ADD COLUMN "user_id_new" uuid`);
     await queryRunner.query(`
       UPDATE "logs" l SET "user_id_new" = u."id_new"
       FROM "users" u WHERE u."id" = l."user_id"
@@ -46,9 +44,7 @@ export class ConvertAllIdsToUuid1730180000000 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "events" ADD COLUMN "id_new" uuid DEFAULT gen_random_uuid()`,
     );
-    await queryRunner.query(
-      `UPDATE "events" SET "id_new" = gen_random_uuid()`,
-    );
+    await queryRunner.query(`UPDATE "events" SET "id_new" = gen_random_uuid()`);
     await queryRunner.query(
       `ALTER TABLE "event_category" DROP CONSTRAINT IF EXISTS "FK_f81a9c9dcf8e57514363383fcad"`,
     );
@@ -170,7 +166,9 @@ export class ConvertAllIdsToUuid1730180000000 implements MigrationInterface {
     );
 
     // event_category
-    await queryRunner.query(`ALTER TABLE "event_category" DROP COLUMN "event_id"`);
+    await queryRunner.query(
+      `ALTER TABLE "event_category" DROP COLUMN "event_id"`,
+    );
     await queryRunner.query(
       `ALTER TABLE "event_category" RENAME COLUMN "event_id_new" TO "event_id"`,
     );

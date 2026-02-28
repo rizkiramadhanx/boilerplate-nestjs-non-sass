@@ -6,6 +6,7 @@ import { ParticipantEntity } from './entities/participant.entity';
 import { RegistrationEventEntity } from './entities/registration-event.entity';
 import { HistoryRegistrationEntity } from './entities/history-registration.entity';
 import { EventsService } from './events.service';
+import { EventsUploadService } from './events-upload.service';
 import { EventCategoriesService } from './event-categories.service';
 import { RegistrationEventsService } from './registration-events.service';
 import { EventsController } from './events.controller';
@@ -29,7 +30,12 @@ import { LogsModule } from '../logs/logs.module';
     EventCategoriesController,
     RegistrationEventsController,
   ],
-  providers: [EventsService, EventCategoriesService, RegistrationEventsService],
+  providers: [
+    EventsService,
+    EventsUploadService,
+    EventCategoriesService,
+    RegistrationEventsService,
+  ],
   exports: [
     TypeOrmModule,
     EventsService,

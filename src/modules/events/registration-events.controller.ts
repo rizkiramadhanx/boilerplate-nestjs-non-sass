@@ -157,10 +157,7 @@ export class RegistrationEventsController {
     @Res({ passthrough: true }) res: Response,
   ) {
     try {
-      const registration = await this.registrationEventsService.update(
-        id,
-        dto,
-      );
+      const registration = await this.registrationEventsService.update(id, dto);
       await this.logsService.createLog({
         action: 'registration_event:update',
         userId: currentUser.id,
