@@ -29,11 +29,11 @@ export class LogsController {
   @Get()
   async findAll(
     @Query() paginationDto: PaginationDto,
+    @CurrentUser() _currentUser: CurrentUserType,
+    @Res({ passthrough: true }) res: Response,
     @Query('action') action?: string,
     @Query('user_id') userId?: string,
     @Query('status') status?: string,
-    @CurrentUser() currentUser: CurrentUserType,
-    @Res({ passthrough: true }) res: Response,
   ) {
     try {
       const result = await this.logsService.findAll(paginationDto, {
@@ -60,7 +60,7 @@ export class LogsController {
   @Get(':id')
   async findOne(
     @Param('id', ParseUUIDPipe) id: string,
-    @CurrentUser() currentUser: CurrentUserType,
+    @CurrentUser() _currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {
     try {

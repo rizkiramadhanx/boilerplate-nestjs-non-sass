@@ -14,14 +14,14 @@ Daftar log dengan paginasi dan filter (action, user_id, status).
 
 ### Query Parameters
 
-| Parameter  | Tipe   | Default | Keterangan                          |
-| ---------- | ------ | ------- | ------------------------------------ |
-| `page`     | number | 1       | Halaman                              |
-| `limit`    | number | 10      | Jumlah per halaman                   |
-| `keyword`  | string | -       | (reserved, bisa dipakai untuk search) |
-| `action`   | string | -       | Filter action (partial match, case-insensitive) |
-| `user_id`  | string (UUID) | - | Filter by user ID                   |
-| `status`   | string | -       | Filter status (exact, e.g. SUCCESS, ERROR) |
+| Parameter | Tipe          | Default | Keterangan                                      |
+| --------- | ------------- | ------- | ----------------------------------------------- |
+| `page`    | number        | 1       | Halaman                                         |
+| `limit`   | number        | 10      | Jumlah per halaman                              |
+| `keyword` | string        | -       | (reserved, bisa dipakai untuk search)           |
+| `action`  | string        | -       | Filter action (partial match, case-insensitive) |
+| `user_id` | string (UUID) | -       | Filter by user ID                               |
+| `status`  | string        | -       | Filter status (exact, e.g. SUCCESS, ERROR)      |
 
 ### Example
 
@@ -116,9 +116,9 @@ Authorization: Bearer <access_token>
 
 ## 🔐 Permissions Required
 
-| Endpoint       | Permission  |
-| -------------- | ----------- |
-| `GET /api/log` | `log:read`  |
+| Endpoint           | Permission |
+| ------------------ | ---------- |
+| `GET /api/log`     | `log:read` |
 | `GET /api/log/:id` | `log:read` |
 
 Role harus memiliki action **`log:read`** (dapat di-assign lewat [Roles API - list-action](./roles.md#-get-available-actions)).
@@ -164,14 +164,14 @@ Role harus memiliki action **`log:read`** (dapat di-assign lewat [Roles API - li
 
 ## 📋 Field Keterangan
 
-| Field       | Tipe   | Keterangan                                      |
-| ----------- | ------ | ------------------------------------------------ |
-| id          | string (UUID) | ID log                                        |
-| action      | string | Nama action (e.g. `user:read`, `event:create`)  |
-| userId      | string \| null | ID user yang melakukan aksi                  |
-| timestamp   | string (ISO) | Waktu aksi                                 |
-| status      | string | SUCCESS / ERROR                                 |
-| statusCode  | string \| null | HTTP status code (e.g. 200, 404)            |
-| user        | object \| null | Data user (id, name, email) jika ada       |
+| Field      | Tipe           | Keterangan                                     |
+| ---------- | -------------- | ---------------------------------------------- |
+| id         | string (UUID)  | ID log                                         |
+| action     | string         | Nama action (e.g. `user:read`, `event:create`) |
+| userId     | string \| null | ID user yang melakukan aksi                    |
+| timestamp  | string (ISO)   | Waktu aksi                                     |
+| status     | string         | SUCCESS / ERROR                                |
+| statusCode | string \| null | HTTP status code (e.g. 200, 404)               |
+| user       | object \| null | Data user (id, name, email) jika ada           |
 
 Log dibuat otomatis oleh sistem saat user melakukan aksi (login, CRUD user, event, role, dll.). Endpoint ini hanya untuk **membaca** log, tidak ada create/update/delete via API.
