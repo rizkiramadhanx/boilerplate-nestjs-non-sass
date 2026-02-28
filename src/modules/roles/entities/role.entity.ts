@@ -11,9 +11,9 @@ import { Exclude, Expose } from 'class-transformer';
 
 @Entity('roles')
 export class RoleEntity {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   @Expose({ name: 'id' })
-  id: number;
+  id: string;
 
   @Column({ length: 255 })
   @Expose({ name: 'name' })

@@ -9,9 +9,9 @@ import { UserEntity } from '../../users/entities/user.entity';
 import { JwtService } from '@nestjs/jwt';
 
 export type JwtPayload = {
-  sub: number;
+  sub: string;
   email: string;
-  role: number;
+  role?: string;
 };
 @Injectable()
 export class RefreshTokenStrategy extends PassportStrategy(

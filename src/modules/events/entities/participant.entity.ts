@@ -12,13 +12,13 @@ import { EventCategoryEntity } from './event-category.entity';
 
 @Entity('participant')
 export class ParticipantEntity {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   @Expose({ name: 'id' })
-  id: number;
+  id: string;
 
-  @Column({ name: 'event_category_id', type: 'int' })
+  @Column({ name: 'event_category_id', type: 'uuid' })
   @Expose({ name: 'event_category_id' })
-  eventCategoryId: number;
+  eventCategoryId: string;
 
   @Column({ type: 'varchar', length: 255 })
   @Expose({ name: 'name' })

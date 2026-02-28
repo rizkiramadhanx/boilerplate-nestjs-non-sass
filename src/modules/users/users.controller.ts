@@ -9,7 +9,7 @@ import {
   Query,
   Body,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UseGuards } from '@nestjs/common';
@@ -74,7 +74,7 @@ export class UserController {
   @Permissions('user:read')
   @Get(':id')
   async getUserById(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -134,7 +134,7 @@ export class UserController {
   @Permissions('user:update')
   @Put(':id')
   async updateUser(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() updateUserDto: UpdateUserDto,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
@@ -165,7 +165,7 @@ export class UserController {
   @Permissions('user:delete')
   @Delete(':id')
   async deleteUser(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {

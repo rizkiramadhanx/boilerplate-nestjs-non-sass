@@ -29,7 +29,7 @@ export class EventCategoriesService {
     }) as Record<string, unknown>;
   }
 
-  async findAll(paginationDto: PaginationDto, eventId?: number) {
+  async findAll(paginationDto: PaginationDto, eventId?: string) {
     const { page = 1, limit = 10, keyword } = paginationDto;
     const skip = (page - 1) * limit;
 
@@ -60,7 +60,7 @@ export class EventCategoriesService {
     return { data, meta };
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     const category = await this.categoryRepo.findOne({
       where: { id },
       relations: ['event'],
@@ -75,7 +75,7 @@ export class EventCategoriesService {
     return plain;
   }
 
-  async update(id: number, dto: UpdateEventCategoryDto) {
+  async update(id: string, dto: UpdateEventCategoryDto) {
     const category = await this.categoryRepo.findOne({ where: { id } });
     if (!category) throw new NotFoundException('Event category not found');
 
@@ -92,7 +92,7 @@ export class EventCategoriesService {
     }) as Record<string, unknown>;
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     const category = await this.categoryRepo.findOne({ where: { id } });
     if (!category) throw new NotFoundException('Event category not found');
     await this.categoryRepo.remove(category);

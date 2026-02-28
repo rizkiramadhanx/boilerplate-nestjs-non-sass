@@ -15,8 +15,8 @@ export class LogEntity {
   @Column({ length: 255 })
   action: string;
 
-  @Column({ name: 'user_id', type: 'int', nullable: true })
-  userId: number | null;
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
+  userId: string | null;
 
   @ManyToOne(() => UserEntity, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'user_id' })

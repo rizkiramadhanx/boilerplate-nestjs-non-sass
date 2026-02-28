@@ -5,7 +5,7 @@ import {
   Get,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -80,12 +80,9 @@ export class RegistrationEventsController {
     @Res({ passthrough: true }) res: Response,
   ) {
     try {
-      const eventCategoryIdNum = eventCategoryId
-        ? parseInt(eventCategoryId, 10)
-        : undefined;
       const result = await this.registrationEventsService.findAll(
         paginationDto,
-        eventCategoryIdNum,
+        eventCategoryId,
       );
       await this.logsService.createLog({
         action: 'registration_event:read',
@@ -118,7 +115,7 @@ export class RegistrationEventsController {
   @Permissions('registration_event:read')
   @Get(':id')
   async findOne(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -154,7 +151,7 @@ export class RegistrationEventsController {
   @Permissions('registration_event:update')
   @Patch(':id')
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateRegistrationEventDto,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
@@ -194,7 +191,7 @@ export class RegistrationEventsController {
   @Permissions('registration_event:delete')
   @Delete(':id')
   async remove(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {

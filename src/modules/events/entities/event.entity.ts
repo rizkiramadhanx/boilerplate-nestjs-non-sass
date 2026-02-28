@@ -11,9 +11,9 @@ import { EventCategoryEntity } from './event-category.entity';
 
 @Entity('events')
 export class EventEntity {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   @Expose({ name: 'id' })
-  id: number;
+  id: string;
 
   @Column({ type: 'varchar', length: 255 })
   @Expose({ name: 'name' })

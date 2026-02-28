@@ -63,7 +63,7 @@ export class RolesService {
     };
   }
 
-  async detailRole(roleId: number) {
+  async detailRole(roleId: string) {
     const role = await this.roleRepo.findOne({
       where: { id: roleId },
     });
@@ -77,7 +77,7 @@ export class RolesService {
     >;
   }
 
-  async updateRole(roleId: number, dto: UpdateRoleDto) {
+  async updateRole(roleId: string, dto: UpdateRoleDto) {
     const role = await this.roleRepo.findOne({
       where: { id: roleId },
     });
@@ -97,7 +97,7 @@ export class RolesService {
     }) as Record<string, unknown>;
   }
 
-  async deleteRole(roleId: number) {
+  async deleteRole(roleId: string) {
     const role = await this.roleRepo.findOne({
       where: { id: roleId },
     });

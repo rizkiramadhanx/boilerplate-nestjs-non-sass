@@ -1,13 +1,11 @@
 import {
   IsEmail,
-  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   MinLength,
   IsStrongPassword,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 import { Match } from '../../../common/decorators/confirmPassword.decorator';
 
 export class CreateUserDto {
@@ -29,10 +27,9 @@ export class CreateUserDto {
   @Match('password', { message: 'Passwords do not match' })
   confirmPassword: string;
 
-  @IsInt()
+  @IsString()
   @IsOptional()
-  @Type(() => Number)
-  role_id?: number;
+  role_id?: string;
 }
 
 export class UpdateUserDto {
@@ -49,15 +46,14 @@ export class UpdateUserDto {
   @MinLength(8)
   password?: string;
 
-  @IsInt()
+  @IsString()
   @IsOptional()
-  @Type(() => Number)
-  role_id?: number;
+  role_id?: string;
 }
 
 export class UserResponseDto {
-  @IsInt()
-  id: number;
+  @IsString()
+  id: string;
 
   @IsString()
   name: string;
@@ -65,10 +61,9 @@ export class UserResponseDto {
   @IsEmail()
   email: string;
 
-  @IsInt()
+  @IsString()
   @IsOptional()
-  @Type(() => Number)
-  role_id?: number;
+  role_id?: string;
 
   @IsString()
   createdAt: string;
@@ -97,10 +92,9 @@ export class CreateUserManualUserDto {
   @Match('password', { message: 'Passwords do not match' })
   confirmPassword: string;
 
-  @IsInt()
+  @IsString()
   @IsOptional()
-  @Type(() => Number)
-  role_id?: number;
+  role_id?: string;
 }
 
 export class LoginDto {

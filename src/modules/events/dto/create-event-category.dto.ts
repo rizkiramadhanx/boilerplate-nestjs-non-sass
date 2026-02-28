@@ -5,29 +5,26 @@ import {
   IsInt,
   Min,
   MaxLength,
+  IsUUID,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 
 export class CreateEventCategoryDto {
-  @IsInt()
-  @Type(() => Number)
-  event_id: number;
+  @IsUUID()
+  event_id: string;
 
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   name: string;
 
+  @IsOptional()
   @IsInt()
   @Min(0)
-  @Type(() => Number)
-  @IsOptional()
   price?: number;
 
+  @IsOptional()
   @IsInt()
   @Min(0)
-  @Type(() => Number)
-  @IsOptional()
   max_participant?: number;
 
   @IsString()

@@ -6,6 +6,7 @@ import {
 import { ILike, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserEntity } from './entities/user.entity';
+import { RoleEntity } from '../roles/entities/role.entity';
 import { UpdateUserDto } from './dto/create-user.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { CreateUserDto } from './dto/base-user.dto';
@@ -34,7 +35,7 @@ export class UserService {
       name: createUserDto.name ?? null,
       email: createUserDto.email,
       password: hashedPassword,
-      role: createUserDto.role_id ? { id: createUserDto.role_id } : undefined,
+      role: createUserDto.role_id ? { id: createUserDto.role_id } as RoleEntity : undefined,
     });
 
     const savedUser = await this.userRepository.save(newUser);
@@ -44,7 +45,7 @@ export class UserService {
     }) as Record<string, unknown>;
   }
 
-  async getUserById(id: number) {
+  async getUserById(id: string) {
     const user = await this.userRepository.findOne({
       where: { id },
       relations: ['role'],
@@ -60,7 +61,7 @@ export class UserService {
     }) as Record<string, unknown>;
   }
 
-  async updateUser(id: number, updateUserDto: UpdateUserDto) {
+  async updateUser(id: string, updateUserDto: UpdateUserDto) {
     const user = await this.userRepository.findOne({
       where: { id },
     });
@@ -74,7 +75,7 @@ export class UserService {
     }
 
     if (updateUserDto.role_id) {
-      user.role = { id: updateUserDto.role_id } as any;
+      user.role = { id: updateUserDto.role_id } as RoleEntity;
     }
 
     // Assign other fields
@@ -89,7 +90,7 @@ export class UserService {
     }) as Record<string, unknown>;
   }
 
-  async deleteUser(id: number) {
+  async deleteUser(id: string) {
     const user = await this.userRepository.findOne({
       where: { id },
     });
@@ -111,7 +112,7 @@ export class UserService {
     if (user.password) {
       userExists.password = await bcrypt.hash(user.password, 10);
     }
-    if (user.role_id) userExists.role = { id: user.role_id } as any;
+    if (user.role_id) userExists.role = { id: user.role_id } as RoleEntity;
 
     const updated = await this.userRepository.save(userExists);
     const instance = plainToInstance(UserEntity, updated);

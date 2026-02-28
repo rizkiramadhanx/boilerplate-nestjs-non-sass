@@ -2,7 +2,6 @@ import { DataSource } from 'typeorm';
 import { config } from 'dotenv';
 import { UserEntity } from '../modules/users/entities/user.entity';
 import { RoleEntity } from '../modules/roles/entities/role.entity';
-import { CategoryEntity } from '../modules/categories/entities/category.entity';
 import { LogEntity } from '../modules/logs/entities/log.entity';
 import { EventEntity } from '../modules/events/entities/event.entity';
 import { EventCategoryEntity } from '../modules/events/entities/event-category.entity';
@@ -22,7 +21,6 @@ export default new DataSource({
   entities: [
     UserEntity,
     RoleEntity,
-    CategoryEntity,
     LogEntity,
     EventEntity,
     EventCategoryEntity,

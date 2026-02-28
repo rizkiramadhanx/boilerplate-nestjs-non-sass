@@ -12,9 +12,9 @@ import { RoleEntity } from '../../roles/entities/role.entity';
 
 @Entity('users')
 export class UserEntity {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   @Expose({ name: 'id' })
-  id: number;
+  id: string;
 
   @Column({ unique: true })
   @Expose({ name: 'email' })
@@ -48,7 +48,7 @@ export class UserEntity {
 
   @Expose({ name: 'role_id' })
   @Transform(({ obj }) => obj.role?.id ?? obj.roleId ?? null)
-  roleId?: number;
+  roleId?: string;
 
   @Column({ name: 'event_id', type: 'uuid', nullable: true })
   @Expose({ name: 'event_id' })

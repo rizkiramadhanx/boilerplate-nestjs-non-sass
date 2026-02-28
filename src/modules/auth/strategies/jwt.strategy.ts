@@ -14,9 +14,9 @@ import { UserEntity } from '../../users/entities/user.entity';
 // Relations are loaded via string names in findOne options
 
 export type JwtPayload = {
-  sub: number;
+  sub: string;
   email: string;
-  role: number;
+  role?: string;
 };
 
 @Injectable()

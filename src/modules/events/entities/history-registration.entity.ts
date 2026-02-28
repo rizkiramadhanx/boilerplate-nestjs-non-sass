@@ -9,13 +9,13 @@ import { Expose } from 'class-transformer';
 
 @Entity('history_registration')
 export class HistoryRegistrationEntity {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   @Expose({ name: 'id' })
-  id: number;
+  id: string;
 
-  @Column({ name: 'event_category_id', type: 'int' })
+  @Column({ name: 'event_category_id', type: 'uuid' })
   @Expose({ name: 'event_category_id' })
-  eventCategoryId: number;
+  eventCategoryId: string;
 
   @Column({ name: 'event_name', type: 'varchar', length: 255 })
   @Expose({ name: 'event_name' })

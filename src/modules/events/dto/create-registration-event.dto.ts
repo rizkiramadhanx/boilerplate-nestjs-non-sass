@@ -3,15 +3,13 @@ import {
   IsNotEmpty,
   IsOptional,
   IsDateString,
-  IsInt,
+  IsUUID,
   MaxLength,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 
 export class CreateRegistrationEventDto {
-  @IsInt()
-  @Type(() => Number)
-  event_category_id: number;
+  @IsUUID()
+  event_category_id: string;
 
   @IsString()
   @IsNotEmpty()

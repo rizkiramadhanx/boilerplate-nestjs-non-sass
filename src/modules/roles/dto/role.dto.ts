@@ -37,7 +37,7 @@ export class UpdateRoleDto {
 
 export class RoleResponseDto {
   @Expose({ name: 'id' })
-  id: number;
+  id: string;
 
   @Expose({ name: 'name' })
   name: string;

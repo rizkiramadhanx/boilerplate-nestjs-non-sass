@@ -62,7 +62,7 @@ export class EventsService {
     return { data, meta };
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     const event = await this.eventRepo.findOne({ where: { id } });
     if (!event) throw new NotFoundException('Event not found');
     return instanceToPlain(plainToInstance(EventEntity, event), {
@@ -70,7 +70,7 @@ export class EventsService {
     }) as Record<string, unknown>;
   }
 
-  async update(id: number, dto: UpdateEventDto) {
+  async update(id: string, dto: UpdateEventDto) {
     const event = await this.eventRepo.findOne({ where: { id } });
     if (!event) throw new NotFoundException('Event not found');
 
@@ -89,7 +89,7 @@ export class EventsService {
     }) as Record<string, unknown>;
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     const event = await this.eventRepo.findOne({ where: { id } });
     if (!event) throw new NotFoundException('Event not found');
     await this.eventRepo.remove(event);

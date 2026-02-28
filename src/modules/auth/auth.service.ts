@@ -222,7 +222,7 @@ export class AuthService {
     }
   }
 
-  async getUserProfile(id: number) {
+  async getUserProfile(id: string) {
     const user = await this.userRepository.findOne({
       where: { id },
       relations: ['role'],

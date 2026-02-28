@@ -35,7 +35,7 @@ export class RegistrationEventsService {
 
   async findAll(
     paginationDto: PaginationDto,
-    eventCategoryId?: number,
+    eventCategoryId?: string,
   ) {
     const { page = 1, limit = 10, keyword } = paginationDto;
     const skip = (page - 1) * limit;
@@ -72,7 +72,7 @@ export class RegistrationEventsService {
     return { data, meta };
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     const reg = await this.registrationRepo.findOne({
       where: { id },
       relations: ['eventCategory'],
@@ -90,7 +90,7 @@ export class RegistrationEventsService {
     return plain;
   }
 
-  async update(id: number, dto: UpdateRegistrationEventDto) {
+  async update(id: string, dto: UpdateRegistrationEventDto) {
     const reg = await this.registrationRepo.findOne({ where: { id } });
     if (!reg) throw new NotFoundException('Registration event not found');
 
@@ -110,7 +110,7 @@ export class RegistrationEventsService {
     }) as Record<string, unknown>;
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     const reg = await this.registrationRepo.findOne({ where: { id } });
     if (!reg) throw new NotFoundException('Registration event not found');
     await this.registrationRepo.remove(reg);

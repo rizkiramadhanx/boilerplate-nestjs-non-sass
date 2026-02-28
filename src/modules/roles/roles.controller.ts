@@ -5,7 +5,7 @@ import {
   Get,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -120,7 +120,7 @@ export class RolesController {
   @Get(':roleId')
   @Permissions('role:read')
   async detail(
-    @Param('roleId', ParseIntPipe) roleId: number,
+    @Param('roleId', ParseUUIDPipe) roleId: string,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -150,7 +150,7 @@ export class RolesController {
   @Patch(':roleId')
   @Permissions('role:update')
   async update(
-    @Param('roleId', ParseIntPipe) roleId: number,
+    @Param('roleId', ParseUUIDPipe) roleId: string,
     @Body() dto: UpdateRoleDto,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
@@ -181,7 +181,7 @@ export class RolesController {
   @Delete(':roleId')
   @Permissions('role:delete')
   async remove(
-    @Param('roleId', ParseIntPipe) roleId: number,
+    @Param('roleId', ParseUUIDPipe) roleId: string,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {
