@@ -40,6 +40,9 @@ export class EventsService {
     const plain = instanceToPlain(plainToInstance(EventEntity, saved), {
       excludeExtraneousValues: true,
     }) as Record<string, unknown>;
+    // Pastikan media selalu dari entity (serialization kadang tidak memetakan snake_case kolom)
+    plain.image_background = saved.imageBackground ?? plain.image_background ?? null;
+    plain.brochure = saved.brochure ?? plain.brochure ?? null;
     return withEventMedia(plain);
   }
 
@@ -59,13 +62,14 @@ export class EventsService {
       order: { id: 'ASC' },
     });
 
-    const data = events.map((e) =>
-      withEventMedia(
-        instanceToPlain(plainToInstance(EventEntity, e), {
-          excludeExtraneousValues: true,
-        }) as Record<string, unknown>,
-      ),
-    ) as Record<string, unknown>[];
+    const data = events.map((e) => {
+      const plain = instanceToPlain(plainToInstance(EventEntity, e), {
+        excludeExtraneousValues: true,
+      }) as Record<string, unknown>;
+      plain.image_background = e.imageBackground ?? plain.image_background ?? null;
+      plain.brochure = e.brochure ?? plain.brochure ?? null;
+      return withEventMedia(plain);
+    }) as Record<string, unknown>[];
     const totalPage = Math.ceil(total / limit);
     const meta: ResponseMeta = { page, limit, total, total_page: totalPage };
 
@@ -78,6 +82,8 @@ export class EventsService {
     const plain = instanceToPlain(plainToInstance(EventEntity, event), {
       excludeExtraneousValues: true,
     }) as Record<string, unknown>;
+    plain.image_background = event.imageBackground ?? plain.image_background ?? null;
+    plain.brochure = event.brochure ?? plain.brochure ?? null;
     return withEventMedia(plain);
   }
 
@@ -103,6 +109,8 @@ export class EventsService {
     const plain = instanceToPlain(plainToInstance(EventEntity, updated), {
       excludeExtraneousValues: true,
     }) as Record<string, unknown>;
+    plain.image_background = updated.imageBackground ?? plain.image_background ?? null;
+    plain.brochure = updated.brochure ?? plain.brochure ?? null;
     return withEventMedia(plain);
   }
 

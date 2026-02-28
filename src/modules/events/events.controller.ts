@@ -35,6 +35,7 @@ import { LogsService } from '../logs/logs.service';
 const eventFileFields = [
   { name: 'image_background', maxCount: 1 },
   { name: 'imageBackground', maxCount: 1 }, // alternatif camelCase
+  { name: 'image-background', maxCount: 1 }, // alternatif kebab-case (banyak client kirim ini)
   { name: 'brochure', maxCount: 1 },
   { name: 'brochureFile', maxCount: 1 }, // alternatif
 ];
@@ -60,6 +61,7 @@ export class EventsController {
     files: {
       image_background?: Express.Multer.File[];
       imageBackground?: Express.Multer.File[];
+      'image-background'?: Express.Multer.File[];
       brochure?: Express.Multer.File[];
       brochureFile?: Express.Multer.File[];
     },
@@ -69,7 +71,9 @@ export class EventsController {
     try {
       const createDto = { ...dto };
       const imageFile =
-        files?.image_background?.[0] ?? files?.imageBackground?.[0];
+        files?.image_background?.[0] ??
+        files?.imageBackground?.[0] ??
+        files?.['image-background']?.[0];
       if (imageFile) {
         createDto.image_background =
           this.eventsUploadService.saveEventFile(imageFile);
@@ -181,6 +185,7 @@ export class EventsController {
     files: {
       image_background?: Express.Multer.File[];
       imageBackground?: Express.Multer.File[];
+      'image-background'?: Express.Multer.File[];
       brochure?: Express.Multer.File[];
       brochureFile?: Express.Multer.File[];
     },
@@ -190,7 +195,9 @@ export class EventsController {
     try {
       const updateDto = { ...dto };
       const imageFile =
-        files?.image_background?.[0] ?? files?.imageBackground?.[0];
+        files?.image_background?.[0] ??
+        files?.imageBackground?.[0] ??
+        files?.['image-background']?.[0];
       if (imageFile) {
         updateDto.image_background =
           this.eventsUploadService.saveEventFile(imageFile);
