@@ -2,7 +2,7 @@
 
 **Base URL:** `/api/event-category`
 
-CRUD kategori event (misal: kategori lomba per kelas). Semua endpoint memerlukan **autentikasi JWT** dan permission `event_category:*`. ID berupa **integer**.
+CRUD kategori event (misal: kategori lomba per kelas). Semua endpoint memerlukan **autentikasi JWT** dan permission `event_category:*`. ID dan `event_id` berupa **UUID**.
 
 ---
 
@@ -14,7 +14,7 @@ CRUD kategori event (misal: kategori lomba per kelas). Semua endpoint memerlukan
 
 ```json
 {
-  "event_id": 1,
+  "event_id": "550e8400-e29b-41d4-a716-446655440010",
   "name": "Kategori Dewasa",
   "price": 150000,
   "max_participant": 50,
@@ -22,13 +22,13 @@ CRUD kategori event (misal: kategori lomba per kelas). Semua endpoint memerlukan
 }
 ```
 
-| Field            | Tipe   | Wajib | Keterangan           |
-| ---------------- | ------ | ----- | -------------------- |
-| event_id         | number | ✅    | ID event             |
-| name             | string | ✅    | Nama kategori, max 255 |
-| price            | number | -     | Harga (default 0)    |
-| max_participant  | number | -     | Maks peserta         |
-| description      | string | -     | Deskripsi            |
+| Field            | Tipe   | Wajib | Keterangan              |
+| ---------------- | ------ | ----- | ----------------------- |
+| event_id         | string (UUID) | ✅ | ID event             |
+| name             | string | ✅    | Nama kategori, max 255  |
+| price            | number | -     | Harga (default 0)        |
+| max_participant  | number | -     | Maks peserta            |
+| description      | string | -     | Deskripsi               |
 
 ### Response
 
@@ -37,8 +37,8 @@ CRUD kategori event (misal: kategori lomba per kelas). Semua endpoint memerlukan
   "status": 201,
   "message": "Event category created successfully",
   "data": {
-    "id": 1,
-    "event_id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440020",
+    "event_id": "550e8400-e29b-41d4-a716-446655440010",
     "name": "Kategori Dewasa",
     "price": 150000,
     "max_participant": 50,
@@ -62,12 +62,12 @@ CRUD kategori event (misal: kategori lomba per kelas). Semua endpoint memerlukan
 | `page`      | number | 1       | Halaman           |
 | `limit`     | number | 10      | Jumlah per halaman |
 | `keyword`   | string | -       | Filter nama       |
-| `event_id`  | number | -       | Filter by event ID |
+| `event_id`  | string (UUID) | - | Filter by event ID |
 
 ### Example
 
 ```
-GET /api/event-category?page=1&limit=10&event_id=1
+GET /api/event-category?page=1&limit=10&event_id=550e8400-e29b-41d4-a716-446655440010
 ```
 
 ### Response
@@ -78,15 +78,15 @@ GET /api/event-category?page=1&limit=10&event_id=1
   "message": "Get all event categories success",
   "data": [
     {
-      "id": 1,
-      "event_id": 1,
+      "id": "550e8400-e29b-41d4-a716-446655440020",
+      "event_id": "550e8400-e29b-41d4-a716-446655440010",
       "name": "Kategori Dewasa",
       "price": 150000,
       "max_participant": 50,
       "description": "...",
       "created_at": "...",
       "updated_at": "...",
-      "event": { "id": 1, "name": "Lomba Gantangan 2025" }
+      "event": { "id": "550e8400-e29b-41d4-a716-446655440010", "name": "Lomba Gantangan 2025" }
     }
   ],
   "meta": {
@@ -111,15 +111,15 @@ GET /api/event-category?page=1&limit=10&event_id=1
   "status": 200,
   "message": "Get event category success",
   "data": {
-    "id": 1,
-    "event_id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440020",
+    "event_id": "550e8400-e29b-41d4-a716-446655440010",
     "name": "Kategori Dewasa",
     "price": 150000,
     "max_participant": 50,
     "description": "...",
     "created_at": "...",
     "updated_at": "...",
-    "event": { "id": 1, "name": "Lomba Gantangan 2025" }
+    "event": { "id": "550e8400-e29b-41d4-a716-446655440010", "name": "Lomba Gantangan 2025" }
   }
 }
 ```
@@ -130,13 +130,13 @@ GET /api/event-category?page=1&limit=10&event_id=1
 
 **PATCH** `/api/event-category/:id`
 
-Semua field opsional.
+`id` berupa **UUID**. Semua field opsional.
 
 ### Request Body
 
 ```json
 {
-  "event_id": 1,
+  "event_id": "550e8400-e29b-41d4-a716-446655440010",
   "name": "Kategori Dewasa (Updated)",
   "price": 200000,
   "max_participant": 60,

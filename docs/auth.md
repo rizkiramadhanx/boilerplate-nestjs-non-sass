@@ -132,16 +132,16 @@ Authorization: Bearer <access_token>
   "status": 200,
   "message": "Get profile success",
   "data": {
-    "id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440000",
     "email": "user@example.com",
     "name": "johndoe",
     "is_confirmed": true,
     "created_at": "2025-09-19T08:26:46.000Z",
     "updated_at": "2025-09-19T08:26:46.000Z",
-    "role_id": 1,
+    "role_id": "550e8400-e29b-41d4-a716-446655440001",
     "event_id": null,
     "role": {
-      "id": 1,
+      "id": "550e8400-e29b-41d4-a716-446655440001",
       "name": "Admin",
       "actions": ["role:create", "role:read", "user:read", ...]
     }

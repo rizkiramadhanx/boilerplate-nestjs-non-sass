@@ -2,7 +2,7 @@
 
 **Base URL:** `/api/role`
 
-Semua endpoint memerlukan **autentikasi JWT** dan permission sesuai tabel di bawah. ID role berupa **integer**. Role memakai **actions** (array string) untuk permission, bukan modules.
+Semua endpoint memerlukan **autentikasi JWT** dan permission sesuai tabel di bawah. ID role berupa **UUID**. Role memakai **actions** (array string) untuk permission, bukan modules.
 
 ---
 
@@ -77,14 +77,14 @@ GET /api/role?page=1&limit=10&keyword=Manager
   "message": "Get all roles success",
   "data": [
     {
-      "id": 1,
+      "id": "550e8400-e29b-41d4-a716-446655440001",
       "name": "Admin",
       "actions": ["role:create", "role:read", "user:read", "event:read", ...],
       "created_at": "2025-09-19T08:26:46.000Z",
       "updated_at": "2025-09-19T08:26:46.000Z"
     },
     {
-      "id": 2,
+      "id": "550e8400-e29b-41d4-a716-446655440002",
       "name": "Manager",
       "actions": ["event:read", "event_category:read", "registration_event:read"],
       "created_at": "2025-09-19T08:27:46.000Z",
@@ -127,7 +127,7 @@ GET /api/role?page=1&limit=10&keyword=Manager
   "status": 201,
   "message": "Role created",
   "data": {
-    "id": 2,
+    "id": "550e8400-e29b-41d4-a716-446655440002",
     "name": "Manager",
     "actions": ["event:read", "event_category:read", "registration_event:create"],
     "created_at": "2025-09-19T08:26:46.000Z",
@@ -142,12 +142,12 @@ GET /api/role?page=1&limit=10&keyword=Manager
 
 **GET** `/api/role/:roleId`
 
-`roleId` berupa integer.
+`roleId` berupa **UUID**.
 
 ### Example
 
 ```
-GET /api/role/1
+GET /api/role/550e8400-e29b-41d4-a716-446655440001
 ```
 
 ### Response
@@ -157,7 +157,7 @@ GET /api/role/1
   "status": 200,
   "message": "Role detail",
   "data": {
-    "id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440001",
     "name": "Admin",
     "actions": ["role:create", "role:read", "user:read", ...],
     "created_at": "2025-09-19T08:26:46.000Z",
@@ -190,7 +190,7 @@ Semua field opsional. Role dengan nama "Admin" tidak boleh di-update (403).
   "status": 200,
   "message": "Role updated",
   "data": {
-    "id": 2,
+    "id": "550e8400-e29b-41d4-a716-446655440002",
     "name": "Senior Manager",
     "actions": ["event:read", "event:update", ...],
     "created_at": "...",
@@ -210,7 +210,7 @@ Role dengan nama "Admin" tidak boleh dihapus (403).
 ### Example
 
 ```
-DELETE /api/role/2
+DELETE /api/role/550e8400-e29b-41d4-a716-446655440002
 ```
 
 ### Response

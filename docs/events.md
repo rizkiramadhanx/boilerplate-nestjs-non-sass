@@ -2,7 +2,7 @@
 
 **Base URL:** `/api/event`
 
-CRUD event. Semua endpoint memerlukan **autentikasi JWT** dan permission `event:*`. ID berupa **integer**.
+CRUD event. Semua endpoint memerlukan **autentikasi JWT** dan permission `event:*`. ID berupa **UUID**. Create dan Update mendukung **multipart/form-data** untuk upload file (gambar background, brosur).
 
 ---
 
@@ -10,29 +10,26 @@ CRUD event. Semua endpoint memerlukan **autentikasi JWT** dan permission `event:
 
 **POST** `/api/event`
 
-### Request Body
+**Content-Type:** `multipart/form-data` (untuk upload file) atau `application/json` (hanya field).
 
-```json
-{
-  "name": "Lomba Gantangan 2025",
-  "date": "2025-10-15",
-  "address": "Jl. Contoh No. 1, Kota Bandung",
-  "address_url": "https://maps.google.com/...",
-  "image_background": "https://example.com/bg.jpg",
-  "description": "Deskripsi acara lomba gantangan.",
-  "brochure": "https://example.com/brosur.pdf"
-}
-```
+### Request Body (form-data / JSON)
 
-| Field            | Tipe   | Wajib | Keterangan              |
-| ---------------- | ------ | ----- | ----------------------- |
-| name             | string | ✅    | Nama event, max 255     |
-| date             | string | ✅    | Tanggal (YYYY-MM-DD)    |
-| address          | string | ✅    | Alamat, max 500         |
-| address_url      | string | -     | URL map, max 500        |
-| image_background | string | -     | URL gambar, max 500     |
-| description      | string | -     | Deskripsi (text)        |
-| brochure         | string | -     | URL brosur, max 500     |
+| Field            | Tipe   | Wajib | Keterangan                                              |
+| ---------------- | ------ | ----- | ------------------------------------------------------- |
+| name             | string | ✅    | Nama event, max 255                                     |
+| date             | string | ✅    | Tanggal (YYYY-MM-DD)                                    |
+| address          | string | ✅    | Alamat, max 500                                         |
+| address_url      | string | -     | URL map, max 500                                         |
+| image_background | file / string | - | File gambar **atau** URL; field file: `image_background` atau `imageBackground` |
+| description      | string | -     | Deskripsi (text)                                        |
+| brochure         | file / string | - | File PDF/dokumen **atau** URL; field file: `brochure` atau `brochureFile` |
+
+File yang di-upload disimpan di `/uploads/events/` dan URL-nya (mis. `/uploads/events/uuid-filename.jpg`) disimpan di response.
+
+### Contoh (multipart/form-data)
+
+- Field teks: `name`, `date`, `address`, `address_url`, `description`
+- File: `image_background` (gambar), `brochure` (PDF/dokumen)
 
 ### Response
 
@@ -41,14 +38,14 @@ CRUD event. Semua endpoint memerlukan **autentikasi JWT** dan permission `event:
   "status": 201,
   "message": "Event created successfully",
   "data": {
-    "id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440010",
     "name": "Lomba Gantangan 2025",
     "date": "2025-10-15",
     "address": "Jl. Contoh No. 1, Kota Bandung",
     "address_url": "https://maps.google.com/...",
-    "image_background": "https://example.com/bg.jpg",
+    "image_background": "/uploads/events/550e8400-e29b-41d4-a716-446655440011.jpg",
     "description": "Deskripsi acara...",
-    "brochure": "https://example.com/brosur.pdf",
+    "brochure": "/uploads/events/550e8400-e29b-41d4-a716-446655440012.pdf",
     "created_at": "2025-09-19T10:00:00.000Z",
     "updated_at": "2025-09-19T10:00:00.000Z"
   }
@@ -97,6 +94,8 @@ GET /api/event?page=1&limit=10&keyword=Gantangan
 
 **GET** `/api/event/:id`
 
+`id` berupa **UUID**.
+
 ### Response
 
 ```json
@@ -104,12 +103,12 @@ GET /api/event?page=1&limit=10&keyword=Gantangan
   "status": 200,
   "message": "Get event success",
   "data": {
-    "id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440010",
     "name": "Lomba Gantangan 2025",
     "date": "2025-10-15",
     "address": "...",
     "address_url": "...",
-    "image_background": "...",
+    "image_background": "/uploads/events/...",
     "description": "...",
     "brochure": "...",
     "created_at": "...",
@@ -124,9 +123,9 @@ GET /api/event?page=1&limit=10&keyword=Gantangan
 
 **PATCH** `/api/event/:id`
 
-Semua field opsional.
+`id` berupa **UUID**. Semua field opsional. Mendukung **multipart/form-data** untuk upload file baru (`image_background`, `brochure`).
 
-### Request Body
+### Request Body (form-data / JSON)
 
 ```json
 {
@@ -136,6 +135,8 @@ Semua field opsional.
   "description": "Deskripsi baru"
 }
 ```
+
+File: `image_background`, `imageBackground`, `brochure`, `brochureFile` (opsional).
 
 ### Response
 
@@ -152,6 +153,8 @@ Semua field opsional.
 ## 📌 Delete Event
 
 **DELETE** `/api/event/:id`
+
+`id` berupa **UUID**.
 
 ### Response
 

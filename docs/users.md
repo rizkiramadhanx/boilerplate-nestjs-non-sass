@@ -2,7 +2,7 @@
 
 **Base URL:** `/api/user`
 
-Semua endpoint memerlukan **autentikasi JWT** dan permission sesuai tabel di bawah. ID user dan role berupa **integer**.
+Semua endpoint memerlukan **autentikasi JWT** dan permission sesuai tabel di bawah. ID user dan `role_id` berupa **UUID**.
 
 ---
 
@@ -34,14 +34,14 @@ GET /api/user?page=1&limit=10&keyword=John
   "message": "Get All user success",
   "data": [
     {
-      "id": 1,
+      "id": "550e8400-e29b-41d4-a716-446655440000",
       "name": "John Doe",
       "email": "john@example.com",
       "created_at": "2025-09-19T08:26:46.000Z",
       "updated_at": "2025-09-19T08:26:46.000Z",
-      "role_id": 1,
+      "role_id": "550e8400-e29b-41d4-a716-446655440001",
       "role": {
-        "id": 1,
+        "id": "550e8400-e29b-41d4-a716-446655440001",
         "name": "Admin",
         "actions": ["role:create", "role:read", "user:read", ...]
       }
@@ -62,12 +62,12 @@ GET /api/user?page=1&limit=10&keyword=John
 
 **GET** `/api/user/:id`
 
-`id` berupa integer.
+`id` berupa **UUID**.
 
 ### Example
 
 ```
-GET /api/user/1
+GET /api/user/550e8400-e29b-41d4-a716-446655440000
 ```
 
 ### Response
@@ -77,16 +77,16 @@ GET /api/user/1
   "status": 200,
   "message": "Get user success",
   "data": {
-    "id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440000",
     "name": "John Doe",
     "email": "john@example.com",
     "is_confirmed": true,
     "created_at": "2025-09-19T08:26:46.000Z",
     "updated_at": "2025-09-19T08:26:46.000Z",
-    "role_id": 1,
+    "role_id": "550e8400-e29b-41d4-a716-446655440001",
     "event_id": null,
     "role": {
-      "id": 1,
+      "id": "550e8400-e29b-41d4-a716-446655440001",
       "name": "Admin",
       "actions": ["role:create", "role:read", ...]
     }
@@ -118,7 +118,7 @@ GET /api/user/1
 | email           | string | ✅    | Email (unik)             |
 | password        | string | ✅    | Min 8 karakter           |
 | confirmPassword | string | ✅    | Harus sama dengan password |
-| role_id         | number | -     | ID role (integer)        |
+| role_id         | string | -     | ID role (UUID)            |
 
 ### Response
 
@@ -127,13 +127,13 @@ GET /api/user/1
   "status": 201,
   "message": "User created successfully",
   "data": {
-    "id": 2,
+    "id": "550e8400-e29b-41d4-a716-446655440002",
     "name": "Jane Doe",
     "email": "jane@example.com",
     "is_confirmed": false,
     "created_at": "2025-09-19T09:00:00.000Z",
     "updated_at": "2025-09-19T09:00:00.000Z",
-    "role_id": 1
+    "role_id": "550e8400-e29b-41d4-a716-446655440001"
   }
 }
 ```
@@ -162,7 +162,7 @@ Semua field opsional; hanya field yang dikirim yang di-update.
 | name     | string | -     | Nama user      |
 | email    | string | -     | Email (unik)   |
 | password | string | -     | Min 8 karakter |
-| role_id  | number | -     | ID role        |
+| role_id  | string | -     | ID role (UUID) |
 
 ### Response
 
@@ -183,7 +183,7 @@ Semua field opsional; hanya field yang dikirim yang di-update.
 ### Example
 
 ```
-DELETE /api/user/2
+DELETE /api/user/550e8400-e29b-41d4-a716-446655440002
 ```
 
 ### Response

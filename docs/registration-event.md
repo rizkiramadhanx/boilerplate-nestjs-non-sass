@@ -2,7 +2,7 @@
 
 **Base URL:** `/api/registration-event`
 
-CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint memerlukan **autentikasi JWT** dan permission `registration_event:*`. ID berupa **integer**.
+CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint memerlukan **autentikasi JWT** dan permission `registration_event:*`. ID dan `event_category_id` berupa **UUID**.
 
 ---
 
@@ -14,7 +14,7 @@ CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint m
 
 ```json
 {
-  "event_category_id": 1,
+  "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
   "name": "Budi Santoso",
   "phone": "08123456789",
   "expired_at": "2025-10-14T23:59:59.000Z",
@@ -23,14 +23,14 @@ CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint m
 }
 ```
 
-| Field               | Tipe   | Wajib | Keterangan              |
-| ------------------- | ------ | ----- | ----------------------- |
-| event_category_id   | number | ✅    | ID event category       |
-| name                | string | ✅    | Nama peserta, max 255   |
-| phone               | string | ✅    | No. telepon, max 50     |
-| expired_at          | string | -     | ISO datetime (batas bayar) |
-| time_reregistration | string | -     | Waktu daftar ulang (time) |
-| status              | string | -     | Status, max 50           |
+| Field               | Tipe        | Wajib | Keterangan                  |
+| ------------------- | ----------- | ----- | --------------------------- |
+| event_category_id   | string (UUID) | ✅  | ID event category           |
+| name                | string      | ✅    | Nama peserta, max 255       |
+| phone               | string      | ✅    | No. telepon, max 50         |
+| expired_at          | string      | -     | ISO datetime (batas bayar)  |
+| time_reregistration | string      | -     | Waktu daftar ulang (time)   |
+| status              | string      | -     | Status, max 50              |
 
 ### Response
 
@@ -39,8 +39,8 @@ CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint m
   "status": 201,
   "message": "Registration event created successfully",
   "data": {
-    "id": 1,
-    "event_category_id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440030",
+    "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
     "name": "Budi Santoso",
     "phone": "08123456789",
     "expired_at": "2025-10-14T23:59:59.000Z",
@@ -65,12 +65,12 @@ CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint m
 | `page`              | number | 1       | Halaman              |
 | `limit`             | number | 10      | Jumlah per halaman    |
 | `keyword`           | string | -       | Filter nama          |
-| `event_category_id` | number | -       | Filter by event category |
+| `event_category_id` | string (UUID) | - | Filter by event category |
 
 ### Example
 
 ```
-GET /api/registration-event?page=1&limit=10&event_category_id=1
+GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4-a716-446655440020
 ```
 
 ### Response
@@ -81,8 +81,8 @@ GET /api/registration-event?page=1&limit=10&event_category_id=1
   "message": "Get all registration events success",
   "data": [
     {
-      "id": 1,
-      "event_category_id": 1,
+      "id": "550e8400-e29b-41d4-a716-446655440030",
+      "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
       "name": "Budi Santoso",
       "phone": "08123456789",
       "expired_at": "...",
@@ -90,7 +90,7 @@ GET /api/registration-event?page=1&limit=10&event_category_id=1
       "status": "pending",
       "created_at": "...",
       "updated_at": "...",
-      "event_category": { "id": 1, "name": "Kategori Dewasa" }
+      "event_category": { "id": "550e8400-e29b-41d4-a716-446655440020", "name": "Kategori Dewasa" }
     }
   ],
   "meta": {
@@ -115,8 +115,8 @@ GET /api/registration-event?page=1&limit=10&event_category_id=1
   "status": 200,
   "message": "Get registration event success",
   "data": {
-    "id": 1,
-    "event_category_id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440030",
+    "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
     "name": "Budi Santoso",
     "phone": "08123456789",
     "expired_at": "...",
@@ -124,7 +124,7 @@ GET /api/registration-event?page=1&limit=10&event_category_id=1
     "status": "pending",
     "created_at": "...",
     "updated_at": "...",
-    "event_category": { "id": 1, "name": "Kategori Dewasa" }
+    "event_category": { "id": "550e8400-e29b-41d4-a716-446655440020", "name": "Kategori Dewasa" }
   }
 }
 ```
@@ -135,13 +135,13 @@ GET /api/registration-event?page=1&limit=10&event_category_id=1
 
 **PATCH** `/api/registration-event/:id`
 
-Semua field opsional.
+`id` berupa **UUID**. Semua field opsional.
 
 ### Request Body
 
 ```json
 {
-  "event_category_id": 1,
+  "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
   "name": "Budi Santoso Updated",
   "phone": "08199887766",
   "expired_at": "2025-10-15T23:59:59.000Z",
