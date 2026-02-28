@@ -9,12 +9,14 @@ import { UpdateEventDto } from './dto/update-event.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { ResponseMeta } from '../../common/type/response';
 
-/** Ensure image_background and brochure are always present in response (null if not set) */
+/** Ensure image_background, brochure, created_at, updated_at always present in response */
 function withEventMedia<T extends Record<string, unknown>>(obj: T): T {
   return {
     ...obj,
     image_background: obj.image_background ?? null,
     brochure: obj.brochure ?? null,
+    created_at: obj.created_at ?? null,
+    updated_at: obj.updated_at ?? null,
   } as T;
 }
 
@@ -40,9 +42,11 @@ export class EventsService {
     const plain = instanceToPlain(plainToInstance(EventEntity, saved), {
       excludeExtraneousValues: true,
     }) as Record<string, unknown>;
-    // Pastikan media selalu dari entity (serialization kadang tidak memetakan snake_case kolom)
+    // Pastikan media & timestamp selalu dari entity (serialization kadang tidak memetakan snake_case kolom)
     plain.image_background = saved.imageBackground ?? plain.image_background ?? null;
     plain.brochure = saved.brochure ?? plain.brochure ?? null;
+    plain.created_at = saved.createdAt ?? plain.created_at ?? null;
+    plain.updated_at = saved.updatedAt ?? plain.updated_at ?? null;
     return withEventMedia(plain);
   }
 
@@ -68,6 +72,8 @@ export class EventsService {
       }) as Record<string, unknown>;
       plain.image_background = e.imageBackground ?? plain.image_background ?? null;
       plain.brochure = e.brochure ?? plain.brochure ?? null;
+      plain.created_at = e.createdAt ?? plain.created_at ?? null;
+      plain.updated_at = e.updatedAt ?? plain.updated_at ?? null;
       return withEventMedia(plain);
     }) as Record<string, unknown>[];
     const totalPage = Math.ceil(total / limit);
@@ -84,6 +90,8 @@ export class EventsService {
     }) as Record<string, unknown>;
     plain.image_background = event.imageBackground ?? plain.image_background ?? null;
     plain.brochure = event.brochure ?? plain.brochure ?? null;
+    plain.created_at = event.createdAt ?? plain.created_at ?? null;
+    plain.updated_at = event.updatedAt ?? plain.updated_at ?? null;
     return withEventMedia(plain);
   }
 
@@ -111,6 +119,8 @@ export class EventsService {
     }) as Record<string, unknown>;
     plain.image_background = updated.imageBackground ?? plain.image_background ?? null;
     plain.brochure = updated.brochure ?? plain.brochure ?? null;
+    plain.created_at = updated.createdAt ?? plain.created_at ?? null;
+    plain.updated_at = updated.updatedAt ?? plain.updated_at ?? null;
     return withEventMedia(plain);
   }
 
