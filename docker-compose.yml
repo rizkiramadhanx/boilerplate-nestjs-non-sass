@@ -5,6 +5,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "${PORT:-4000}:4000"
+    volumes:
+      - app_uploads:/usr/src/app/uploads
     environment:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT:-5432}
@@ -26,3 +28,6 @@ services:
     env_file:
       - .env
     restart: unless-stopped
+
+volumes:
+  app_uploads:
