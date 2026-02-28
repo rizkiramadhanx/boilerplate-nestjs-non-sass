@@ -7,7 +7,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Exclude, Expose } from 'class-transformer';
-import { UserEntity } from '../../users/entities/user.entity';
 import { EventCategoryEntity } from './event-category.entity';
 
 @Entity('events')
@@ -48,10 +47,6 @@ export class EventEntity {
   @Column({ type: 'varchar', length: 500, nullable: true })
   @Expose({ name: 'brochure' })
   brochure: string;
-
-  @OneToMany(() => UserEntity, (user) => user.event)
-  @Exclude()
-  users: UserEntity[];
 
   @OneToMany(() => EventCategoryEntity, (category) => category.event)
   @Exclude()

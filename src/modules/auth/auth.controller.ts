@@ -51,6 +51,7 @@ export class AuthController {
       await this.authService.registerManualUser(registeruser);
       return createSuccessResponse('register user succes');
     } catch (error) {
+      console.log(error);
       if (error instanceof HttpException) {
         const status = error.getStatus();
         return createErrorResponse(error.message, status);

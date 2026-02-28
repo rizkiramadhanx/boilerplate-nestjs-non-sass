@@ -9,7 +9,6 @@ import {
 } from 'typeorm';
 import { Exclude, Expose, Transform, Type } from 'class-transformer';
 import { RoleEntity } from '../../roles/entities/role.entity';
-import { EventEntity } from '../../events/entities/event.entity';
 
 @Entity('users')
 export class UserEntity {
@@ -51,12 +50,7 @@ export class UserEntity {
   @Transform(({ obj }) => obj.role?.id ?? obj.roleId ?? null)
   roleId?: number;
 
-  @ManyToOne(() => EventEntity, (event) => event.users, { nullable: true })
-  @JoinColumn({ name: 'event_id' })
-  @Exclude()
-  event?: EventEntity | null;
-
+  @Column({ name: 'event_id', type: 'uuid', nullable: true })
   @Expose({ name: 'event_id' })
-  @Transform(({ obj }) => obj.event?.id ?? obj.eventId ?? null)
-  eventId?: number | null;
+  eventId?: string | null;
 }
