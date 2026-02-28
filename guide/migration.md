@@ -39,10 +39,10 @@ npm run migration:revert
 
 ```bash
 # Generate migration otomatis
-npm run migration:generate -- src/migrations/NamaMigration
+npm run migration:generate -- src/migration/NamaMigration
 
 # Atau buat migration manual
-npm run migration:create -- src/migrations/NamaMigration
+npm run migration:create -- src/migration/NamaMigration
 ```
 
 ## Commands Available

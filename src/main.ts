@@ -7,6 +7,8 @@ import { AppModule } from './app.module';
 import express from 'express';
 
 config();
+// Semua waktu aplikasi pakai UTC (response ISO string, expired_at +12 jam, dll.)
+process.env.TZ = 'UTC';
 
 async function bootstrap() {
   console.log('NODE_ENV:', process.env.NODE_ENV);

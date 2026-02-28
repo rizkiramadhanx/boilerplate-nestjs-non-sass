@@ -19,7 +19,7 @@ export class EventEntity {
   @Expose({ name: 'name' })
   name: string;
 
-  @Column({ type: 'date' })
+  @Column({ type: 'timestamptz' })
   @Expose({ name: 'date' })
   date: Date;
 
@@ -52,11 +52,11 @@ export class EventEntity {
   @Exclude()
   eventCategories: EventCategoryEntity[];
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   @Expose({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   @Expose({ name: 'updated_at' })
   updatedAt: Date;
 }

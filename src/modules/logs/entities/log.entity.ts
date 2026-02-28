@@ -24,7 +24,7 @@ export class LogEntity {
 
   @Column({
     name: 'timestamp',
-    type: 'timestamp',
+    type: 'timestamptz',
     default: () => 'CURRENT_TIMESTAMP',
   })
   timestamp: Date;

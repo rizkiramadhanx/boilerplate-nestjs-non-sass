@@ -28,11 +28,11 @@ export class RegistrationEventEntity {
   @Expose({ name: 'phone' })
   phone: string;
 
-  @Column({ name: 'expired_at', type: 'timestamp', nullable: true })
+  @Column({ name: 'expired_at', type: 'timestamptz', nullable: true })
   @Expose({ name: 'expired_at' })
   expiredAt: Date | null;
 
-  @Column({ name: 'time_reregistration', type: 'timestamp', nullable: true })
+  @Column({ name: 'time_reregistration', type: 'timestamptz', nullable: true })
   @Expose({ name: 'time_reregistration' })
   timeReregistration: Date | null;
 
@@ -47,11 +47,11 @@ export class RegistrationEventEntity {
   @JoinColumn({ name: 'event_category_id' })
   eventCategory: EventCategoryEntity;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   @Expose({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   @Expose({ name: 'updated_at' })
   updatedAt: Date;
 }

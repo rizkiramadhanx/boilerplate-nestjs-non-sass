@@ -32,11 +32,11 @@ export class UserEntity {
   @Expose({ name: 'is_confirmed' })
   isConfirmed: boolean;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   @Expose({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   @Expose({ name: 'updated_at' })
   updatedAt: Date;
 
