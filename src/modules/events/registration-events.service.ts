@@ -1,8 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, ILike, FindOptionsWhere } from 'typeorm';
 import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { RegistrationEventEntity } from './entities/registration-event.entity';
+import { RegistrationEventStatus } from './entities/registration-event-status.enum';
+import { EventCategoryEntity } from './entities/event-category.entity';
 import { CreateRegistrationEventDto } from './dto/create-registration-event.dto';
 import { UpdateRegistrationEventDto } from './dto/update-registration-event.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
@@ -13,9 +19,51 @@ export class RegistrationEventsService {
   constructor(
     @InjectRepository(RegistrationEventEntity)
     private readonly registrationRepo: Repository<RegistrationEventEntity>,
+    @InjectRepository(EventCategoryEntity)
+    private readonly eventCategoryRepo: Repository<EventCategoryEntity>,
   ) {}
 
+  /**
+   * Pastikan masih ada slot PAID untuk kategori ini.
+   * Melempar BadRequestException jika (jumlah PAID + 1) > max_participant.
+   * @param eventCategoryId - ID kategori event
+   * @param excludeRegistrationId - ID registrasi yang dianggap belum PAID (untuk update)
+   */
+  private async ensurePaidSlotAvailable(
+    eventCategoryId: string,
+    excludeRegistrationId?: string,
+  ): Promise<void> {
+    const category = await this.eventCategoryRepo.findOne({
+      where: { id: eventCategoryId },
+      select: ['id', 'maxParticipant'],
+    });
+    if (!category) {
+      throw new NotFoundException('Event category not found');
+    }
+    const max = category.maxParticipant;
+    if (max == null) return;
+
+    const qb = this.registrationRepo
+      .createQueryBuilder('r')
+      .where('r.event_category_id = :eventCategoryId', { eventCategoryId })
+      .andWhere('r.status = :status', {
+        status: RegistrationEventStatus.PAID,
+      });
+    if (excludeRegistrationId)
+      qb.andWhere('r.id != :id', { id: excludeRegistrationId });
+    const count = await qb.getCount();
+    if (count + 1 > max) {
+      throw new BadRequestException(
+        `Kuota peserta untuk kategori ini sudah penuh (max ${max})`,
+      );
+    }
+  }
+
   async create(dto: CreateRegistrationEventDto) {
+    const status = dto.status ?? RegistrationEventStatus.PENDING;
+    if (status === RegistrationEventStatus.PAID) {
+      await this.ensurePaidSlotAvailable(dto.event_category_id);
+    }
     const now = new Date();
     const expiredAt = dto.expired_at
       ? new Date(dto.expired_at)
@@ -28,7 +76,7 @@ export class RegistrationEventsService {
       timeReregistration: dto.time_reregistration
         ? new Date(dto.time_reregistration)
         : null,
-      status: dto.status ?? 'pending',
+      status,
     });
     const saved = await this.registrationRepo.save(reg);
     return instanceToPlain(plainToInstance(RegistrationEventEntity, saved), {
@@ -104,7 +152,13 @@ export class RegistrationEventsService {
       reg.timeReregistration = dto.time_reregistration
         ? new Date(dto.time_reregistration)
         : null;
-    if (dto.status !== undefined) reg.status = dto.status;
+    if (dto.status !== undefined) {
+      if (dto.status === RegistrationEventStatus.PAID) {
+        const categoryId = dto.event_category_id ?? reg.eventCategoryId;
+        await this.ensurePaidSlotAvailable(categoryId, reg.id);
+      }
+      reg.status = dto.status;
+    }
 
     const updated = await this.registrationRepo.save(reg);
     return instanceToPlain(plainToInstance(RegistrationEventEntity, updated), {

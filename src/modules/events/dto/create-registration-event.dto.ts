@@ -4,8 +4,10 @@ import {
   IsOptional,
   IsDateString,
   IsUUID,
+  IsEnum,
   MaxLength,
 } from 'class-validator';
+import { RegistrationEventStatus } from '../entities/registration-event-status.enum';
 
 export class CreateRegistrationEventDto {
   @IsUUID()
@@ -29,8 +31,7 @@ export class CreateRegistrationEventDto {
   @IsOptional()
   time_reregistration?: string;
 
-  @IsString()
+  @IsEnum(RegistrationEventStatus)
   @IsOptional()
-  @MaxLength(50)
-  status?: string;
+  status?: RegistrationEventStatus;
 }

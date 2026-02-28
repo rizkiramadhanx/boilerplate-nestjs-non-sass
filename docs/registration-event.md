@@ -4,6 +4,25 @@
 
 CRUD pendaftaran event (registrasi peserta per event category). Semua endpoint memerlukan **autentikasi JWT** dan permission `registration_event:*`. ID dan `event_category_id` berupa **UUID**.
 
+### Registration Event Status Enum
+
+Kolom `status` pada registration event bertipe enum di database maupun pada API. Nilai yang diterima/dikirim adalah salah satu dari:
+
+- `PENDING`  
+  _(Default. Peserta belum melakukan pembayaran/konfirmasi.)_
+- `REJECTED`  
+  _(Pendaftaran ditolak atau dibatalkan admin.)_
+- `PAID`  
+  _(Peserta dinyatakan sudah membayar/tagihan terkonfirmasi, berhak mengikuti event.)_
+- `EXPIRED`  
+  _(Pendaftaran peserta expired, misal melebihi batas waktu pembayaran.)_
+
+**Database**: Tipe `registration_event_status_enum`  
+**API**: string salah satu dari: `"PENDING"`, `"REJECTED"`, `"PAID"`, `"EXPIRED"`
+
+Jika field `status` tidak dikirim saat registrasi, maka otomatis bernilai **PENDING**.  
+Nilai ini juga digunakakan saat filter/list registrasi peserta event.
+
 ---
 
 ## 📌 Create Registration Event
@@ -22,16 +41,16 @@ Cukup kirim `event_category_id`, `name`, dan `phone`. Field lain otomatis.
 }
 ```
 
-| Field               | Tipe       | Wajib | Keterangan                                                                 |
-| ------------------- | ---------- | ----- | -------------------------------------------------------------------------- |
-| event_category_id   | string (UUID) | ✅  | ID event category                                                          |
-| name                | string     | ✅    | Nama peserta, max 255                                                      |
-| phone               | string     | ✅    | No. telepon, max 50                                                        |
-| expired_at          | string     | -     | ISO datetime (batas bayar). **Tidak perlu dikirim:** otomatis +12 jam dari waktu dibuat. |
-| time_reregistration | string     | -     | ISO datetime (waktu daftar ulang). **Tidak perlu dikirim:** default null.  |
-| status              | string     | -     | **Tidak perlu dikirim:** otomatis **pending**.                             |
+| Field               | Tipe          | Wajib | Keterangan                                                                                            |
+| ------------------- | ------------- | ----- | ----------------------------------------------------------------------------------------------------- |
+| event_category_id   | string (UUID) | ✅    | ID event category                                                                                     |
+| name                | string        | ✅    | Nama peserta, max 255                                                                                 |
+| phone               | string        | ✅    | No. telepon, max 50                                                                                   |
+| expired_at          | string        | -     | ISO datetime (batas bayar). **Tidak perlu dikirim:** otomatis +12 jam dari waktu dibuat.              |
+| time_reregistration | string        | -     | ISO datetime (waktu daftar ulang). **Tidak perlu dikirim:** default null.                             |
+| status              | string        | -     | **Tidak perlu dikirim:** otomatis **PENDING**. Nilai: `PENDING` \| `REJECTED` \| `PAID` \| `EXPIRED`. |
 
-**Catatan:** Saat create, `expired_at` = waktu dibuat + 12 jam, `time_reregistration` = null, `status` = **pending**.
+**Catatan:** Saat create, `expired_at` = waktu dibuat + 12 jam, `time_reregistration` = null, `status` = **PENDING**.
 
 ### Response
 
@@ -46,7 +65,7 @@ Cukup kirim `event_category_id`, `name`, dan `phone`. Field lain otomatis.
     "phone": "08123456789",
     "expired_at": "2025-10-14T23:59:59.000Z",
     "time_reregistration": null,
-    "status": "pending",
+    "status": "PENDING",
     "created_at": "2025-10-14T12:00:00.000Z",
     "updated_at": "2025-10-14T12:00:00.000Z"
   }
@@ -61,12 +80,12 @@ Cukup kirim `event_category_id`, `name`, dan `phone`. Field lain otomatis.
 
 ### Query Parameters
 
-| Parameter           | Tipe   | Default | Keterangan           |
-| ------------------- | ------ | ------- | -------------------- |
-| `page`              | number | 1       | Halaman              |
-| `limit`             | number | 10      | Jumlah per halaman    |
-| `keyword`           | string | -       | Filter nama          |
-| `event_category_id` | string (UUID) | - | Filter by event category |
+| Parameter           | Tipe          | Default | Keterangan               |
+| ------------------- | ------------- | ------- | ------------------------ |
+| `page`              | number        | 1       | Halaman                  |
+| `limit`             | number        | 10      | Jumlah per halaman       |
+| `keyword`           | string        | -       | Filter nama              |
+| `event_category_id` | string (UUID) | -       | Filter by event category |
 
 ### Example
 
@@ -88,10 +107,13 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
       "phone": "08123456789",
       "expired_at": "2025-10-14T23:59:59.000Z",
       "time_reregistration": null,
-      "status": "pending",
+      "status": "PENDING",
       "created_at": "2025-10-14T12:00:00.000Z",
       "updated_at": "2025-10-14T12:00:00.000Z",
-      "event_category": { "id": "550e8400-e29b-41d4-a716-446655440020", "name": "Kategori Dewasa" }
+      "event_category": {
+        "id": "550e8400-e29b-41d4-a716-446655440020",
+        "name": "Kategori Dewasa"
+      }
     }
   ],
   "meta": {
@@ -122,10 +144,13 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
     "phone": "08123456789",
     "expired_at": "2025-10-14T23:59:59.000Z",
     "time_reregistration": null,
-    "status": "pending",
+    "status": "PENDING",
     "created_at": "2025-10-14T12:00:00.000Z",
     "updated_at": "2025-10-14T12:00:00.000Z",
-    "event_category": { "id": "550e8400-e29b-41d4-a716-446655440020", "name": "Kategori Dewasa" }
+    "event_category": {
+      "id": "550e8400-e29b-41d4-a716-446655440020",
+      "name": "Kategori Dewasa"
+    }
   }
 }
 ```
@@ -147,7 +172,7 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
   "phone": "08199887766",
   "expired_at": "2025-10-15T23:59:59.000Z",
   "time_reregistration": "2025-10-16T08:00:00.000Z",
-  "status": "paid"
+  "status": "PAID"
 }
 ```
 
@@ -185,12 +210,12 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
 
 ## 🔐 Permissions
 
-| Endpoint                       | Permission                |
-| ------------------------------ | ------------------------- |
-| `GET /api/registration-event`  | `registration_event:read` |
-| `GET /api/registration-event/:id` | `registration_event:read` |
-| `POST /api/registration-event` | `registration_event:create` |
-| `PATCH /api/registration-event/:id` | `registration_event:update` |
+| Endpoint                             | Permission                  |
+| ------------------------------------ | --------------------------- |
+| `GET /api/registration-event`        | `registration_event:read`   |
+| `GET /api/registration-event/:id`    | `registration_event:read`   |
+| `POST /api/registration-event`       | `registration_event:create` |
+| `PATCH /api/registration-event/:id`  | `registration_event:update` |
 | `DELETE /api/registration-event/:id` | `registration_event:delete` |
 
 ---

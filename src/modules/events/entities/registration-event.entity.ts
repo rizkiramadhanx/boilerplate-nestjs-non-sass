@@ -7,8 +7,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Expose } from 'class-transformer';
+import { Expose, Transform } from 'class-transformer';
 import { EventCategoryEntity } from './event-category.entity';
+import { RegistrationEventStatus } from './registration-event-status.enum';
 
 @Entity('registration_event')
 export class RegistrationEventEntity {
@@ -36,9 +37,15 @@ export class RegistrationEventEntity {
   @Expose({ name: 'time_reregistration' })
   timeReregistration: Date | null;
 
-  @Column({ type: 'varchar', length: 50, nullable: true })
+  @Column({
+    type: 'enum',
+    enum: RegistrationEventStatus,
+    enumName: 'registration_event_status_enum',
+    nullable: true,
+    default: RegistrationEventStatus.PENDING,
+  })
   @Expose({ name: 'status' })
-  status: string;
+  status: RegistrationEventStatus;
 
   @ManyToOne(
     () => EventCategoryEntity,
@@ -49,9 +56,25 @@ export class RegistrationEventEntity {
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   @Expose({ name: 'created_at' })
+  @Transform(({ value, obj }) => {
+    const d = (obj as RegistrationEventEntity)?.createdAt ?? value;
+    return d != null
+      ? typeof d === 'string'
+        ? d
+        : (d as Date).toISOString()
+      : null;
+  })
   createdAt: Date;
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   @Expose({ name: 'updated_at' })
+  @Transform(({ value, obj }) => {
+    const d = (obj as RegistrationEventEntity)?.updatedAt ?? value;
+    return d != null
+      ? typeof d === 'string'
+        ? d
+        : (d as Date).toISOString()
+      : null;
+  })
   updatedAt: Date;
 }
