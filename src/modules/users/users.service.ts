@@ -14,6 +14,26 @@ import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { ResponseMeta } from '../../common/type/response';
 import * as bcrypt from 'bcrypt';
 
+/** Pastikan created_at & updated_at selalu dari entity (serialization kadang tidak memetakan) */
+function withUserTimestamps(
+  plain: Record<string, unknown>,
+  entity: { createdAt?: Date; updatedAt?: Date },
+): Record<string, unknown> {
+  plain.created_at =
+    entity?.createdAt != null
+      ? typeof entity.createdAt === 'string'
+        ? entity.createdAt
+        : entity.createdAt.toISOString()
+      : null;
+  plain.updated_at =
+    entity?.updatedAt != null
+      ? typeof entity.updatedAt === 'string'
+        ? entity.updatedAt
+        : entity.updatedAt.toISOString()
+      : null;
+  return plain;
+}
+
 @Injectable()
 export class UserService {
   constructor(
@@ -42,9 +62,10 @@ export class UserService {
 
     const savedUser = await this.userRepository.save(newUser);
     const instance = plainToInstance(UserEntity, savedUser);
-    return instanceToPlain(instance, {
-      exposeDefaultValues: true,
+    const plain = instanceToPlain(instance, {
+      excludeExtraneousValues: true,
     }) as Record<string, unknown>;
+    return withUserTimestamps(plain, savedUser);
   }
 
   async getUserById(id: string) {
@@ -58,9 +79,10 @@ export class UserService {
     }
 
     const instance = plainToInstance(UserEntity, user);
-    return instanceToPlain(instance, {
-      exposeDefaultValues: true,
+    const plain = instanceToPlain(instance, {
+      excludeExtraneousValues: true,
     }) as Record<string, unknown>;
+    return withUserTimestamps(plain, user);
   }
 
   async updateUser(id: string, updateUserDto: UpdateUserDto) {
@@ -87,9 +109,10 @@ export class UserService {
 
     const updatedUser = await this.userRepository.save(user);
     const instance = plainToInstance(UserEntity, updatedUser);
-    return instanceToPlain(instance, {
-      exposeDefaultValues: true,
+    const plain = instanceToPlain(instance, {
+      excludeExtraneousValues: true,
     }) as Record<string, unknown>;
+    return withUserTimestamps(plain, updatedUser);
   }
 
   async deleteUser(id: string) {
@@ -118,10 +141,10 @@ export class UserService {
 
     const updated = await this.userRepository.save(userExists);
     const instance = plainToInstance(UserEntity, updated);
-    return instanceToPlain(instance, { exposeDefaultValues: true }) as Record<
-      string,
-      unknown
-    >;
+    const plain = instanceToPlain(instance, {
+      excludeExtraneousValues: true,
+    }) as Record<string, unknown>;
+    return withUserTimestamps(plain, updated);
   }
 
   async getAllUser(paginationDto: PaginationDto) {
@@ -150,18 +173,18 @@ export class UserService {
         },
       },
       where: whereCondition,
+      order: { createdAt: 'DESC' },
     });
 
     const usersSerialized = plainToInstance(UserEntity, users);
     const data = (
       Array.isArray(usersSerialized) ? usersSerialized : [usersSerialized]
-    ).map(
-      (u) =>
-        instanceToPlain(u, { exposeDefaultValues: true }) as Record<
-          string,
-          unknown
-        >,
-    );
+    ).map((u, i) => {
+      const plain = instanceToPlain(u, {
+        excludeExtraneousValues: true,
+      }) as Record<string, unknown>;
+      return withUserTimestamps(plain, users[i]);
+    });
     const totalPage = Math.ceil(total / limit);
 
     const meta: ResponseMeta = {

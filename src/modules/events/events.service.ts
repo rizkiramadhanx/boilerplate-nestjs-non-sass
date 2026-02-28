@@ -63,7 +63,7 @@ export class EventsService {
       skip,
       take: limit,
       where,
-      order: { id: 'ASC' },
+      order: { createdAt: 'DESC' },
     });
 
     const data = events.map((e) => {

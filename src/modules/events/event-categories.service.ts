@@ -55,7 +55,7 @@ export class EventCategoriesService {
       take: limit,
       where,
       relations: ['event'],
-      order: { id: 'ASC' },
+      order: { createdAt: 'DESC' },
     });
 
     const data = categories.map((c) => {
