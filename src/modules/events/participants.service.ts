@@ -12,6 +12,9 @@ function toPlainParticipant(p: ParticipantEntity): Record<string, unknown> {
   const plain = instanceToPlain(plainToInstance(ParticipantEntity, p), {
     excludeExtraneousValues: true,
   }) as Record<string, unknown>;
+  plain.bird_name = p.birdName ?? plain.bird_name ?? null;
+  plain.address = p.address ?? plain.address ?? null;
+  plain.position = p.position ?? plain.position ?? null;
   plain.created_at =
     p.createdAt != null
       ? typeof p.createdAt === 'string'

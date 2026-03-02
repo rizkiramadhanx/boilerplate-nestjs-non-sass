@@ -10,8 +10,10 @@ import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { RegistrationEventEntity } from './entities/registration-event.entity';
 import { RegistrationEventStatus } from './entities/registration-event-status.enum';
 import { EventCategoryEntity } from './entities/event-category.entity';
+import { ParticipantEntity } from './entities/participant.entity';
 import { CreateRegistrationEventDto } from './dto/create-registration-event.dto';
 import { UpdateRegistrationEventDto } from './dto/update-registration-event.dto';
+import { ReregisterDto } from './dto/reregister.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { ResponseMeta } from '../../common/type/response';
 
@@ -22,6 +24,8 @@ export class RegistrationEventsService {
     private readonly registrationRepo: Repository<RegistrationEventEntity>,
     @InjectRepository(EventCategoryEntity)
     private readonly eventCategoryRepo: Repository<EventCategoryEntity>,
+    @InjectRepository(ParticipantEntity)
+    private readonly participantRepo: Repository<ParticipantEntity>,
     private readonly configService: ConfigService,
   ) {}
 
@@ -122,6 +126,7 @@ export class RegistrationEventsService {
         if (r.eventCategory.event) {
           const ev = r.eventCategory.event;
           plain.event = {
+            id: ev.id,
             name: ev.name,
             date:
               ev.date instanceof Date
@@ -160,6 +165,7 @@ export class RegistrationEventsService {
       if (reg.eventCategory.event) {
         const ev = reg.eventCategory.event;
         plain.event = {
+          id: ev.id,
           name: ev.name,
           date:
             ev.date instanceof Date
@@ -188,7 +194,11 @@ export class RegistrationEventsService {
       reg.timeReregistration = dto.time_reregistration
         ? new Date(dto.time_reregistration)
         : null;
-    if (dto.status !== undefined) {
+    // Jika sudah PAID (success), status tidak boleh diubah; data lain tetap bisa di-update
+    if (
+      dto.status !== undefined &&
+      reg.status !== RegistrationEventStatus.PAID
+    ) {
       if (dto.status === RegistrationEventStatus.PAID) {
         const categoryId = dto.event_category_id ?? reg.eventCategoryId;
         await this.ensurePaidSlotAvailable(categoryId, reg.id);
@@ -207,5 +217,32 @@ export class RegistrationEventsService {
     if (!reg) throw new NotFoundException('Registration event not found');
     await this.registrationRepo.remove(reg);
     return { message: 'Registration event deleted successfully' };
+  }
+
+  /**
+   * Reregister: set time_reregistration = now dan buat participant dari form.
+   * Hanya untuk status PAID. Participant pakai event_category_id dari registrasi.
+   */
+  async reregister(id: string, dto: ReregisterDto) {
+    const reg = await this.registrationRepo.findOne({ where: { id } });
+    if (!reg) throw new NotFoundException('Registration event not found');
+    if (reg.status !== RegistrationEventStatus.PAID) {
+      throw new BadRequestException(
+        'Hanya registrasi dengan status PAID yang dapat reregister',
+      );
+    }
+    reg.timeReregistration = new Date();
+    await this.registrationRepo.save(reg);
+
+    const participant = this.participantRepo.create({
+      eventCategoryId: reg.eventCategoryId,
+      name: dto.name ?? reg.name,
+      birdName: dto.bird_name ?? null,
+      address: dto.address ?? null,
+      position: dto.position ?? null,
+    });
+    await this.participantRepo.save(participant);
+
+    return this.findOne(id);
   }
 }

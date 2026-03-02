@@ -190,6 +190,45 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
 
 ---
 
+## 📌 Reregister (isi form participant)
+
+**POST** `/api/registration-event/:id/reregister`
+
+Hanya untuk registrasi dengan status **PAID**. Akan mengisi `time_reregistration` = sekarang dan membuat **participant** baru dengan `event_category_id` dari registrasi ini. Body berisi form participant (nama bisa pakai dari registrasi bila tidak dikirim).
+
+**Permission:** `registration_event:update`
+
+### Request Body
+
+Semua field opsional. Jika `name` tidak dikirim, dipakai nama dari data registrasi.
+
+```json
+{
+  "name": "Budi Santoso",
+  "bird_name": "Bird One",
+  "address": "Jakarta",
+  "position": 1
+}
+```
+
+| Field       | Tipe   | Wajib | Keterangan                    |
+| ----------- | ------ | ----- | ----------------------------- |
+| name        | string | -     | Nama peserta (max 255). Bila kosong = nama dari registrasi |
+| bird_name   | string | -     | Nama burung, max 255          |
+| address     | string | -     | Alamat, max 500               |
+| position    | number | -     | Posisi (integer, min 0)       |
+
+### Response
+
+Response sama dengan **Get Registration Event By ID** (data registrasi ter-update, termasuk `event_category` dan `event`). Field `time_reregistration` terisi dengan waktu reregister.
+
+### Error
+
+- **400** – Registrasi bukan status PAID: `"Hanya registrasi dengan status PAID yang dapat reregister"`
+- **404** – Registrasi tidak ditemukan
+
+---
+
 ## 📌 Delete Registration Event
 
 **DELETE** `/api/registration-event/:id`
@@ -210,13 +249,14 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
 
 ## 🔐 Permissions
 
-| Endpoint                             | Permission                  |
-| ------------------------------------ | --------------------------- |
-| `GET /api/registration-event`        | `registration_event:read`   |
-| `GET /api/registration-event/:id`    | `registration_event:read`   |
-| `POST /api/registration-event`       | `registration_event:create` |
-| `PATCH /api/registration-event/:id`  | `registration_event:update` |
-| `DELETE /api/registration-event/:id` | `registration_event:delete` |
+| Endpoint                                      | Permission                  |
+| --------------------------------------------- | --------------------------- |
+| `GET /api/registration-event`                  | `registration_event:read`   |
+| `GET /api/registration-event/:id`              | `registration_event:read`   |
+| `POST /api/registration-event`                | `registration_event:create` |
+| `POST /api/registration-event/:id/reregister`  | `registration_event:update` |
+| `PATCH /api/registration-event/:id`            | `registration_event:update` |
+| `DELETE /api/registration-event/:id`          | `registration_event:delete` |
 
 ---
 

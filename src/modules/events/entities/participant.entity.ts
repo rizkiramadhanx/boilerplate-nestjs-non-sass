@@ -20,15 +20,15 @@ export class ParticipantEntity {
   @Expose({ name: 'event_category_id' })
   eventCategoryId: string;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ type: 'varchar', length: 100 })
   @Expose({ name: 'name' })
   name: string;
 
-  @Column({ name: 'bird_name', type: 'varchar', length: 255, nullable: true })
+  @Column({ name: 'bird_name', type: 'varchar', length: 100, nullable: true })
   @Expose({ name: 'bird_name' })
   birdName: string;
 
-  @Column({ type: 'varchar', length: 500, nullable: true })
+  @Column({ type: 'varchar', length: 256, nullable: true })
   @Expose({ name: 'address' })
   address: string;
 

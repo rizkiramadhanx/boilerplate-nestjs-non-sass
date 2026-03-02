@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -16,6 +17,7 @@ import { Response } from 'express';
 import { RegistrationEventsService } from './registration-events.service';
 import { CreateRegistrationEventDto } from './dto/create-registration-event.dto';
 import { UpdateRegistrationEventDto } from './dto/update-registration-event.dto';
+import { ReregisterDto } from './dto/reregister.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import {
   createSuccessResponse,
@@ -146,6 +148,47 @@ export class RegistrationEventsController {
       return createErrorResponse(
         'Registration event not found',
         HttpStatus.NOT_FOUND,
+      );
+    }
+  }
+
+  @Permissions('registration_event:update')
+  @Post(':id/reregister')
+  async reregister(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReregisterDto,
+    @CurrentUser() currentUser: CurrentUserType,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    try {
+      const registration = await this.registrationEventsService.reregister(
+        id,
+        dto,
+      );
+      await this.logsService.createLog({
+        action: 'registration_event:update',
+        userId: currentUser.id,
+        status: 'SUCCESS',
+        statusCode: HttpStatus.OK,
+      });
+      res.status(HttpStatus.OK);
+      return createSuccessResponse('Reregister success', registration);
+    } catch (err) {
+      console.error('Failed reregister', err);
+      const status =
+        err instanceof BadRequestException
+          ? HttpStatus.BAD_REQUEST
+          : HttpStatus.NOT_FOUND;
+      await this.logsService.createLog({
+        action: 'registration_event:update',
+        userId: currentUser?.id,
+        status: 'ERROR',
+        statusCode: status,
+      });
+      res.status(status);
+      return createErrorResponse(
+        err?.message ?? 'Failed to reregister',
+        status,
       );
     }
   }
