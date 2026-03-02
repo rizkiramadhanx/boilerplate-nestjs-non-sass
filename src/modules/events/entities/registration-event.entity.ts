@@ -31,10 +31,26 @@ export class RegistrationEventEntity {
 
   @Column({ name: 'expired_at', type: 'timestamptz', nullable: true })
   @Expose({ name: 'expired_at' })
+  @Transform(({ value, obj }) => {
+    const d = (obj as RegistrationEventEntity)?.expiredAt ?? value;
+    return d != null
+      ? typeof d === 'string'
+        ? d
+        : (d as Date).toISOString()
+      : null;
+  })
   expiredAt: Date | null;
 
   @Column({ name: 'time_reregistration', type: 'timestamptz', nullable: true })
   @Expose({ name: 'time_reregistration' })
+  @Transform(({ value, obj }) => {
+    const d = (obj as RegistrationEventEntity)?.timeReregistration ?? value;
+    return d != null
+      ? typeof d === 'string'
+        ? d
+        : (d as Date).toISOString()
+      : null;
+  })
   timeReregistration: Date | null;
 
   @Column({

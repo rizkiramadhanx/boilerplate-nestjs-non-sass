@@ -35,7 +35,7 @@ export class UserController {
     private readonly logsService: LogsService,
   ) {}
 
-  @Permissions('user:read')
+  @Permissions('user:read', 'option:user')
   @Get()
   async getAllProfile(
     @Query() paginationDto: PaginationDto,

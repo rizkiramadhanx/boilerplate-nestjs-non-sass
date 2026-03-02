@@ -42,6 +42,14 @@ const ACTION_ROLES = [
     name: 'log',
     actions: ['log:read'],
   },
+  {
+    name: 'dashboard',
+    actions: ['dashboard:read'],
+  },
+  {
+    name: 'option',
+    actions: ['option:user', 'option:event', 'option:event_category'],
+  },
 ];
 
 export default ACTION_ROLES;

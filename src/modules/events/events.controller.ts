@@ -105,7 +105,7 @@ export class EventsController {
     }
   }
 
-  @Permissions('event:read')
+  @Permissions('event:read', 'option:event')
   @Get()
   async findAll(
     @Query() paginationDto: PaginationDto,
