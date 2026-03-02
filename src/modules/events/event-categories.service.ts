@@ -100,6 +100,10 @@ export class EventCategoriesService {
     const category = await this.categoryRepo.findOne({ where: { id } });
     if (!category) throw new NotFoundException('Event category not found');
 
+    console.log(dto.max_participant);
+    if (dto.max_participant !== undefined)
+      category.maxParticipant = dto.max_participant;
+    if (dto.event_id !== undefined) category.eventId = dto.event_id;
     if (dto.name !== undefined) category.name = dto.name;
     if (dto.price !== undefined) category.price = dto.price;
     if (dto.description !== undefined) category.description = dto.description;

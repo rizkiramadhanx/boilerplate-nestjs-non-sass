@@ -86,12 +86,17 @@ export class RegistrationEventsService {
     }) as Record<string, unknown>;
   }
 
-  async findAll(paginationDto: PaginationDto, eventCategoryId?: string) {
+  async findAll(
+    paginationDto: PaginationDto,
+    eventCategoryId?: string,
+    eventId?: string,
+  ) {
     const { page = 1, limit = 10, keyword } = paginationDto;
     const skip = (page - 1) * limit;
 
     const where: FindOptionsWhere<RegistrationEventEntity> = {};
     if (eventCategoryId != null) where.eventCategoryId = eventCategoryId;
+    if (eventId != null) where.eventCategory = { eventId };
     if (keyword?.trim()) {
       where.name = ILike(`%${keyword.trim()}%`);
     }
@@ -100,7 +105,7 @@ export class RegistrationEventsService {
       skip,
       take: limit,
       where,
-      relations: ['eventCategory'],
+      relations: ['eventCategory', 'eventCategory.event'],
       order: { createdAt: 'DESC' },
     });
 
@@ -109,11 +114,26 @@ export class RegistrationEventsService {
         plainToInstance(RegistrationEventEntity, r),
         { excludeExtraneousValues: true },
       ) as Record<string, unknown>;
-      if (r.eventCategory)
+      if (r.eventCategory) {
         plain.event_category = {
           id: r.eventCategory.id,
           name: r.eventCategory.name,
         };
+        if (r.eventCategory.event) {
+          const ev = r.eventCategory.event;
+          plain.event = {
+            name: ev.name,
+            date:
+              ev.date instanceof Date
+                ? ev.date.toISOString().slice(0, 10)
+                : ((ev.date as string)?.slice(0, 10) ?? null),
+          };
+        } else {
+          plain.event = null;
+        }
+      } else {
+        plain.event = null;
+      }
       return plain;
     });
     const totalPage = Math.ceil(total / limit);
@@ -125,18 +145,33 @@ export class RegistrationEventsService {
   async findOne(id: string) {
     const reg = await this.registrationRepo.findOne({
       where: { id },
-      relations: ['eventCategory'],
+      relations: ['eventCategory', 'eventCategory.event'],
     });
     if (!reg) throw new NotFoundException('Registration event not found');
     const plain = instanceToPlain(
       plainToInstance(RegistrationEventEntity, reg),
       { excludeExtraneousValues: true },
     ) as Record<string, unknown>;
-    if (reg.eventCategory)
+    if (reg.eventCategory) {
       plain.event_category = {
         id: reg.eventCategory.id,
         name: reg.eventCategory.name,
       };
+      if (reg.eventCategory.event) {
+        const ev = reg.eventCategory.event;
+        plain.event = {
+          name: ev.name,
+          date:
+            ev.date instanceof Date
+              ? ev.date.toISOString().slice(0, 10)
+              : ((ev.date as string)?.slice(0, 10) ?? null),
+        };
+      } else {
+        plain.event = null;
+      }
+    } else {
+      plain.event = null;
+    }
     return plain;
   }
 

@@ -76,6 +76,7 @@ export class RegistrationEventsController {
   async findAll(
     @Query() paginationDto: PaginationDto,
     @Query('event_category_id') eventCategoryId: string | undefined,
+    @Query('event_id') eventId: string | undefined,
     @CurrentUser() currentUser: CurrentUserType,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -83,6 +84,7 @@ export class RegistrationEventsController {
       const result = await this.registrationEventsService.findAll(
         paginationDto,
         eventCategoryId,
+        eventId,
       );
       await this.logsService.createLog({
         action: 'registration_event:read',
