@@ -13,6 +13,8 @@ import { RegistrationEventsCron } from './registration-events.cron';
 import { EventsController } from './events.controller';
 import { EventCategoriesController } from './event-categories.controller';
 import { RegistrationEventsController } from './registration-events.controller';
+import { ParticipantsService } from './participants.service';
+import { ParticipantsController } from './participants.controller';
 import { LogsModule } from '../logs/logs.module';
 
 @Module({
@@ -30,12 +32,14 @@ import { LogsModule } from '../logs/logs.module';
     EventsController,
     EventCategoriesController,
     RegistrationEventsController,
+    ParticipantsController,
   ],
   providers: [
     EventsService,
     EventsUploadService,
     EventCategoriesService,
     RegistrationEventsService,
+    ParticipantsService,
     RegistrationEventsCron,
   ],
   exports: [
@@ -43,6 +47,7 @@ import { LogsModule } from '../logs/logs.module';
     EventsService,
     EventCategoriesService,
     RegistrationEventsService,
+    ParticipantsService,
   ],
 })
 export class EventsModule {}

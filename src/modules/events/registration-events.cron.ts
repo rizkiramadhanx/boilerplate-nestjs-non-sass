@@ -17,25 +17,17 @@ export class RegistrationEventsCron {
   ) {}
 
   /**
-   * Scheduled job: ubah status ke EXPIRED untuk registrasi yang expired_at sudah lewat.
-   * Berjalan setiap 5 menit.
+   * Ubah status ke EXPIRED hanya untuk registrasi PENDING yang expired_at sudah lewat. Setiap 5 menit.
    */
   @Cron('*/5 * * * *')
   async markExpiredRegistrations(): Promise<void> {
     const now = new Date();
-    const result = await this.registrationRepo
+    await this.registrationRepo
       .createQueryBuilder()
       .update(RegistrationEventEntity)
       .set({ status: RegistrationEventStatus.EXPIRED })
-      .where('expired_at < :now', { now })
-      .andWhere('expired_at IS NOT NULL')
-      .andWhere('status != :expired', {
-        expired: RegistrationEventStatus.EXPIRED,
-      })
+      .where('status = :pending', { pending: RegistrationEventStatus.PENDING })
+      .andWhere('expired_at < :now', { now })
       .execute();
-
-    if (result.affected && result.affected > 0) {
-      // Optional: log jika ingin track berapa yang di-update
-    }
   }
 }
