@@ -7,15 +7,12 @@ import { ResponseMeta } from '../../common/type/response';
 import { CreateEventCategoryDto } from './dto/create-event-category.dto';
 import { UpdateEventCategoryDto } from './dto/update-event-category.dto';
 import { EventCategoryEntity } from './entities/event-category.entity';
-import { RegistrationEventEntity } from './entities/registration-event.entity';
 
 @Injectable()
 export class EventCategoriesService {
   constructor(
     @InjectRepository(EventCategoryEntity)
     private readonly categoryRepo: Repository<EventCategoryEntity>,
-    @InjectRepository(RegistrationEventEntity)
-    private readonly registrationRepo: Repository<RegistrationEventEntity>,
   ) {}
 
   async create(dto: CreateEventCategoryDto) {

@@ -43,7 +43,8 @@ export class EventsService {
       excludeExtraneousValues: true,
     }) as Record<string, unknown>;
     // Pastikan media & timestamp selalu dari entity (serialization kadang tidak memetakan snake_case kolom)
-    plain.image_background = saved.imageBackground ?? plain.image_background ?? null;
+    plain.image_background =
+      saved.imageBackground ?? plain.image_background ?? null;
     plain.brochure = saved.brochure ?? plain.brochure ?? null;
     plain.created_at = saved.createdAt ?? plain.created_at ?? null;
     plain.updated_at = saved.updatedAt ?? plain.updated_at ?? null;
@@ -70,7 +71,8 @@ export class EventsService {
       const plain = instanceToPlain(plainToInstance(EventEntity, e), {
         excludeExtraneousValues: true,
       }) as Record<string, unknown>;
-      plain.image_background = e.imageBackground ?? plain.image_background ?? null;
+      plain.image_background =
+        e.imageBackground ?? plain.image_background ?? null;
       plain.brochure = e.brochure ?? plain.brochure ?? null;
       plain.created_at = e.createdAt ?? plain.created_at ?? null;
       plain.updated_at = e.updatedAt ?? plain.updated_at ?? null;
@@ -88,7 +90,8 @@ export class EventsService {
     const plain = instanceToPlain(plainToInstance(EventEntity, event), {
       excludeExtraneousValues: true,
     }) as Record<string, unknown>;
-    plain.image_background = event.imageBackground ?? plain.image_background ?? null;
+    plain.image_background =
+      event.imageBackground ?? plain.image_background ?? null;
     plain.brochure = event.brochure ?? plain.brochure ?? null;
     plain.created_at = event.createdAt ?? plain.created_at ?? null;
     plain.updated_at = event.updatedAt ?? plain.updated_at ?? null;
@@ -117,7 +120,8 @@ export class EventsService {
     const plain = instanceToPlain(plainToInstance(EventEntity, updated), {
       excludeExtraneousValues: true,
     }) as Record<string, unknown>;
-    plain.image_background = updated.imageBackground ?? plain.image_background ?? null;
+    plain.image_background =
+      updated.imageBackground ?? plain.image_background ?? null;
     plain.brochure = updated.brochure ?? plain.brochure ?? null;
     plain.created_at = updated.createdAt ?? plain.created_at ?? null;
     plain.updated_at = updated.updatedAt ?? plain.updated_at ?? null;
