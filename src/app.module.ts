@@ -12,6 +12,7 @@ import { LogsModule } from './modules/logs/logs.module';
 import { EventsModule } from './modules/events/events.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { CmsModule } from './modules/cms/cms.module';
+import { FinancialModule } from './modules/financial/financial.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { CmsModule } from './modules/cms/cms.module';
     EventsModule,
     DashboardModule,
     CmsModule,
+    FinancialModule,
     AuthModule,
     UsersModule,
     MailModule,

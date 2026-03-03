@@ -8,6 +8,7 @@ import { EventCategoryEntity } from '../modules/events/entities/event-category.e
 import { ParticipantEntity } from '../modules/events/entities/participant.entity';
 import { RegistrationEventEntity } from '../modules/events/entities/registration-event.entity';
 import { HistoryRegistrationEntity } from '../modules/events/entities/history-registration.entity';
+import { FinancialEntity } from '../modules/financial/entities/financial.entity';
 
 config();
 
@@ -27,6 +28,7 @@ export default new DataSource({
     ParticipantEntity,
     RegistrationEventEntity,
     HistoryRegistrationEntity,
+    FinancialEntity,
   ],
   migrations: ['src/migration/*.ts'],
   synchronize: false,

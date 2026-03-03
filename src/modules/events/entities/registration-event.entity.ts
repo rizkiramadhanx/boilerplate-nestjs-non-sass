@@ -21,6 +21,16 @@ export class RegistrationEventEntity {
   @Expose({ name: 'event_category_id' })
   eventCategoryId: string;
 
+  @Column({
+    name: 'trx_code',
+    type: 'varchar',
+    length: 20,
+    unique: true,
+    nullable: true,
+  })
+  @Expose({ name: 'trx_code' })
+  trxCode: string | null;
+
   @Column({ type: 'varchar', length: 255 })
   @Expose({ name: 'name' })
   name: string;

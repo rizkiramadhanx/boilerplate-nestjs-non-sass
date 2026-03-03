@@ -54,6 +54,10 @@ const ACTION_ROLES = [
     name: 'option',
     actions: ['option:user', 'option:event', 'option:event_category'],
   },
+  {
+    name: 'financial',
+    actions: ['financial:read', 'financial:delete'],
+  },
 ];
 
 export default ACTION_ROLES;

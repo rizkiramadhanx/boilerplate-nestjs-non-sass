@@ -65,6 +65,25 @@ export class RegistrationEventsService {
     }
   }
 
+  /** Generate trx code: TRX- + 6 chars dengan kombinasi angka dan huruf (min 1 alpha, min 1 digit) */
+  private generateTrxCode(): string {
+    const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const digit = '0123456789';
+    const all = alpha + digit;
+    const parts = [
+      alpha.charAt(Math.floor(Math.random() * alpha.length)),
+      digit.charAt(Math.floor(Math.random() * digit.length)),
+    ];
+    for (let i = 0; i < 4; i++) {
+      parts.push(all.charAt(Math.floor(Math.random() * all.length)));
+    }
+    for (let i = parts.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [parts[i], parts[j]] = [parts[j], parts[i]];
+    }
+    return 'TRX-' + parts.join('');
+  }
+
   async create(dto: CreateRegistrationEventDto) {
     const status = dto.status ?? RegistrationEventStatus.PENDING;
     if (status === RegistrationEventStatus.PAID) {
@@ -74,8 +93,17 @@ export class RegistrationEventsService {
     const expiryHours =
       Number(this.configService.get('REGISTRATION_EXPIRY_HOURS')) || 12;
     const expiredAt = new Date(now.getTime() + expiryHours * 60 * 60 * 1000);
+    let trxCode = this.generateTrxCode();
+    let exists = await this.registrationRepo.findOne({
+      where: { trxCode },
+    });
+    while (exists) {
+      trxCode = this.generateTrxCode();
+      exists = await this.registrationRepo.findOne({ where: { trxCode } });
+    }
     const reg = this.registrationRepo.create({
       eventCategoryId: dto.event_category_id,
+      trxCode,
       name: dto.name,
       phone: dto.phone,
       expiredAt,
@@ -103,6 +131,8 @@ export class RegistrationEventsService {
     if (eventId != null) where.eventCategory = { eventId };
     if (keyword?.trim()) {
       where.name = ILike(`%${keyword.trim()}%`);
+      where.trxCode = ILike(`%${keyword.trim()}%`);
+      where.phone = ILike(`%${keyword.trim()}%`);
     }
 
     const [list, total] = await this.registrationRepo.findAndCount({
