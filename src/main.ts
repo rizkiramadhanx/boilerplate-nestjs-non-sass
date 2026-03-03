@@ -32,6 +32,7 @@ async function bootstrap() {
         'http://127.0.0.1:5173',
 
         // development
+        'https://gantangan.kubikcreative.my.id/',
         'https://dashboard.kubikcreative.my.id',
       ];
 
