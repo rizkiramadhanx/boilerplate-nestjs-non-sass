@@ -84,7 +84,7 @@ Cukup kirim `event_category_id`, `name`, dan `phone`. Field lain otomatis.
 | ------------------- | ------------- | ------- | ------------------------ |
 | `page`              | number        | 1       | Halaman                  |
 | `limit`             | number        | 10      | Jumlah per halaman       |
-| `keyword`           | string        | -       | Filter nama              |
+| `keyword`           | string        | -       | Filter by name, trx_code, atau phone (ILike, OR) |
 | `event_category_id` | string (UUID) | -       | Filter by event category |
 
 ### Example

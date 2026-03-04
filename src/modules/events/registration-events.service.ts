@@ -142,13 +142,20 @@ export class RegistrationEventsService {
     const { page = 1, limit = 10, keyword } = paginationDto;
     const skip = (page - 1) * limit;
 
-    const where: FindOptionsWhere<RegistrationEventEntity> = {};
-    if (eventCategoryId != null) where.eventCategoryId = eventCategoryId;
-    if (eventId != null) where.eventCategory = { eventId };
+    const baseWhere: FindOptionsWhere<RegistrationEventEntity> = {};
+    if (eventCategoryId != null) baseWhere.eventCategoryId = eventCategoryId;
+    if (eventId != null) baseWhere.eventCategory = { eventId };
+
+    let where:
+      | FindOptionsWhere<RegistrationEventEntity>
+      | FindOptionsWhere<RegistrationEventEntity>[] = baseWhere;
     if (keyword?.trim()) {
-      where.name = ILike(`%${keyword.trim()}%`);
-      where.trxCode = ILike(`%${keyword.trim()}%`);
-      where.phone = ILike(`%${keyword.trim()}%`);
+      const k = `%${keyword.trim()}%`;
+      where = [
+        { ...baseWhere, name: ILike(k) },
+        { ...baseWhere, trxCode: ILike(k) },
+        { ...baseWhere, phone: ILike(k) },
+      ];
     }
 
     const [list, total] = await this.registrationRepo.findAndCount({
