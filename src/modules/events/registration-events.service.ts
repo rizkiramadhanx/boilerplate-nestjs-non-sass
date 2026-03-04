@@ -84,6 +84,17 @@ export class RegistrationEventsService {
     return 'TRX-' + parts.join('');
   }
 
+  /** Mengembalikan trx_code unik (belum dipakai di DB). Untuk dipakai satu batch registrasi. */
+  async getUniqueTrxCode(): Promise<string> {
+    let trxCode = this.generateTrxCode();
+    let exists = await this.registrationRepo.findOne({ where: { trxCode } });
+    while (exists) {
+      trxCode = this.generateTrxCode();
+      exists = await this.registrationRepo.findOne({ where: { trxCode } });
+    }
+    return trxCode;
+  }
+
   async create(dto: CreateRegistrationEventDto) {
     const status = dto.status ?? RegistrationEventStatus.PENDING;
     if (status === RegistrationEventStatus.PAID) {
@@ -93,13 +104,18 @@ export class RegistrationEventsService {
     const expiryHours =
       Number(this.configService.get('REGISTRATION_EXPIRY_HOURS')) || 12;
     const expiredAt = new Date(now.getTime() + expiryHours * 60 * 60 * 1000);
-    let trxCode = this.generateTrxCode();
-    let exists = await this.registrationRepo.findOne({
-      where: { trxCode },
-    });
-    while (exists) {
+    let trxCode: string;
+    if (dto.trx_code) {
+      trxCode = dto.trx_code;
+    } else {
       trxCode = this.generateTrxCode();
-      exists = await this.registrationRepo.findOne({ where: { trxCode } });
+      let exists = await this.registrationRepo.findOne({
+        where: { trxCode },
+      });
+      while (exists) {
+        trxCode = this.generateTrxCode();
+        exists = await this.registrationRepo.findOne({ where: { trxCode } });
+      }
     }
     const reg = this.registrationRepo.create({
       eventCategoryId: dto.event_category_id,

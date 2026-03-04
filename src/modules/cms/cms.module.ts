@@ -6,10 +6,7 @@ import { CmsController } from './cms.controller';
 import { CmsService } from './cms.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([EventEntity]),
-    EventsModule,
-  ],
+  imports: [TypeOrmModule.forFeature([EventEntity]), EventsModule],
   controllers: [CmsController],
   providers: [CmsService],
 })

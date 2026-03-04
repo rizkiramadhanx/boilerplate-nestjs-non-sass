@@ -13,6 +13,11 @@ export class CreateRegistrationEventDto {
   event_category_id: string;
 
   @IsString()
+  @IsOptional()
+  @MaxLength(20)
+  trx_code?: string;
+
+  @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   name: string;

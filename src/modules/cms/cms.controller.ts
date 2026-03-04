@@ -28,12 +28,21 @@ export class CmsController {
   }
 
   /**
-   * Public API: register event. Body: event_category_id, name, phone. No auth required.
+   * Public API: register. Body: name, phone, data: [{ id_event_category, qty }]. No auth required.
    */
-  @Post('register-event')
-  async registerEvent(@Body() dto: RegisterEventDto) {
+  @Post('register')
+  async register(@Body() dto: RegisterEventDto) {
     const data = await this.cmsService.registerEvent(dto);
     return createSuccessResponse('Registration submitted successfully', data);
+  }
+
+  /**
+   * Public API: get event categories by event ID. No auth required.
+   */
+  @Get('event/:id/event-category')
+  async getEventCategoriesByEvent(@Param('id', ParseUUIDPipe) id: string) {
+    const data = await this.cmsService.getEventCategoriesByEvent(id);
+    return createSuccessResponse('OK', { data });
   }
 
   /**

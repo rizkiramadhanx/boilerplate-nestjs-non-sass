@@ -44,27 +44,71 @@ Mengembalikan daftar event dengan filter opsional.
 
 ---
 
-## Register Event (Public)
+## Get Event Categories By Event
 
-**POST** `/api/cms/register-event`
+**GET** `/api/cms/event/:id/event-category`
 
-Mendaftarkan peserta ke suatu event category. Registrasi dibuat dengan status **PENDING**; `expired_at` di-set otomatis dari env (`REGISTRATION_EXPIRY_HOURS`).
+Mengembalikan daftar event category untuk satu event. `:id` = event ID (UUID).
+
+### Path Parameters
+
+| Parameter | Tipe          | Keterangan |
+| --------- | ------------- | ---------- |
+| id        | string (UUID) | Event ID   |
+
+### Response
+
+```json
+{
+  "message": "OK",
+  "code": 200,
+  "status": "success",
+  "data": {
+    "data": [
+      {
+        "id": "uuid-cat",
+        "event_id": "uuid-event",
+        "name": "Kategori A",
+        "price": 50000,
+        "max_participant": 100,
+        "description": "...",
+        "event": { "id": "...", "name": "...", "date": "...", "address": "...", "address_url": null, "image_background": null, "description": null, "brochure": null, "created_at": "...", "updated_at": "..." },
+        "created_at": "2025-10-01T00:00:00.000Z",
+        "updated_at": "2025-10-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+```
+
+---
+
+## Register (Public)
+
+**POST** `/api/cms/register`
+
+Mendaftarkan peserta ke satu atau beberapa event category. Body berisi `name`, `phone`, dan array `data` (setiap item: `id_event_category`, `qty`). Setiap kombinasi kategori × qty menghasilkan satu registrasi terpisah (status **PENDING**); `expired_at` di-set otomatis dari env (`REGISTRATION_EXPIRY_HOURS`). **Semua registrasi dalam satu request memakai `trx_code` yang sama** (satu transaksi untuk banyak item).
 
 ### Request Body
 
 ```json
 {
-  "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
-  "name": "Budi Santoso",
-  "phone": "08123456789"
+  "name": "string",
+  "phone": "string",
+  "data": [
+    { "id_event_category": "uuid-kategori", "qty": 1 },
+    { "id_event_category": "uuid-kategori-lain", "qty": 2 }
+  ]
 }
 ```
 
-| Field             | Tipe          | Wajib | Keterangan              |
-| ----------------- | ------------- | ----- | ----------------------- |
-| event_category_id | string (UUID) | ✅    | ID event category       |
-| name              | string        | ✅    | Nama peserta, max 255   |
-| phone             | string        | ✅    | No. telepon, max 50     |
+| Field             | Tipe   | Wajib | Keterangan                                      |
+| ----------------- | ------ | ----- | ----------------------------------------------- |
+| name              | string | ✅    | Nama peserta, max 255                           |
+| phone             | string | ✅    | No. telepon, max 50                             |
+| data              | array  | ✅    | Min 1 item. Setiap item: id_event_category, qty  |
+| data[].id_event_category | string (UUID) | ✅ | ID event category |
+| data[].qty        | number | ✅    | Jumlah tiket (1–50 per kategori)                 |
 
 ### Response (Success)
 
@@ -74,23 +118,34 @@ Mendaftarkan peserta ke suatu event category. Registrasi dibuat dengan status **
   "code": 200,
   "status": "success",
   "data": {
-    "id": "550e8400-e29b-41d4-a716-446655440030",
-    "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
-    "name": "Budi Santoso",
-    "phone": "08123456789",
-    "expired_at": "2025-10-15T00:00:00.000Z",
-    "time_reregistration": null,
-    "status": "PENDING",
-    "created_at": "2025-10-14T12:00:00.000Z",
-    "updated_at": "2025-10-14T12:00:00.000Z"
+    "trx_code": "TRX-ABC123",
+    "registrations": [
+      {
+        "id": "uuid-reg-1",
+        "event_category_id": "uuid-kategori",
+        "name": "string",
+        "phone": "string",
+        "trx_code": "TRX-ABC123",
+        "expired_at": "2025-10-15T00:00:00.000Z",
+        "time_reregistration": null,
+        "status": "PENDING",
+        "created_at": "...",
+        "updated_at": "..."
+      }
+    ]
   }
 }
 ```
 
+| Field | Keterangan |
+| ----- | ---------- |
+| trx_code | Kode transaksi untuk seluruh registrasi dalam request ini (sama untuk semua item). |
+| registrations | Array data registrasi yang dibuat. |
+
 ### Error Responses
 
-- **400** – Validasi gagal (event_category_id invalid, name/phone kosong, dll) atau kuota kategori penuh.
-- **404** – Event category tidak ditemukan.
+- **400** – Validasi gagal (name/phone kosong, data kosong, id_event_category invalid, qty di luar 1–50) atau kuota kategori penuh.
+- **404** – Salah satu event category tidak ditemukan.
 
 ---
 

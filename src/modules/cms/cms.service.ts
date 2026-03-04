@@ -5,6 +5,7 @@ import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { EventEntity } from '../events/entities/event.entity';
 import { RegistrationEventsService } from '../events/registration-events.service';
 import { ParticipantsService } from '../events/participants.service';
+import { EventCategoriesService } from '../events/event-categories.service';
 import { RegisterEventDto } from './dto/register-event.dto';
 
 export type CmsEventFilter = 'all' | 'ended' | 'akan_mulai';
@@ -43,6 +44,7 @@ export class CmsService {
     private readonly eventRepo: Repository<EventEntity>,
     private readonly registrationEventsService: RegistrationEventsService,
     private readonly participantsService: ParticipantsService,
+    private readonly eventCategoriesService: EventCategoriesService,
   ) {}
 
   /**
@@ -50,7 +52,7 @@ export class CmsService {
    */
   async getEvents(filter: CmsEventFilter = 'all') {
     const now = new Date();
-    const qb = this.eventRepo.createQueryBuilder('e').orderBy('e.date', 'ASC');
+    const qb = this.eventRepo.createQueryBuilder('e').orderBy('e.date', 'DESC');
 
     if (filter === 'ended') {
       qb.andWhere('e.date < :now', { now });
@@ -65,14 +67,24 @@ export class CmsService {
 
   /**
    * Public: daftar event (create registration dengan status PENDING).
-   * Body: event_category_id, name, phone.
+   * Body: name, phone, data: [{ id_event_category, qty }, ...].
+   * Semua registrasi dalam satu request pakai trx_code yang sama.
    */
   async registerEvent(dto: RegisterEventDto) {
-    return this.registrationEventsService.create({
-      event_category_id: dto.event_category_id,
-      name: dto.name,
-      phone: dto.phone,
-    });
+    const trxCode = await this.registrationEventsService.getUniqueTrxCode();
+    const registrations: Record<string, unknown>[] = [];
+    for (const item of dto.data) {
+      for (let i = 0; i < item.qty; i++) {
+        const reg = await this.registrationEventsService.create({
+          event_category_id: item.id_event_category,
+          name: dto.name,
+          phone: dto.phone,
+          trx_code: trxCode,
+        });
+        registrations.push(reg);
+      }
+    }
+    return { trx_code: trxCode, registrations };
   }
 
   /**
@@ -80,5 +92,16 @@ export class CmsService {
    */
   async getParticipantsByEvent(eventId: string) {
     return this.participantsService.findAllByEvent(eventId);
+  }
+
+  /**
+   * Public: get event categories by event ID.
+   */
+  async getEventCategoriesByEvent(eventId: string) {
+    const result = await this.eventCategoriesService.findAll(
+      { page: 1, limit: 500 },
+      eventId,
+    );
+    return result.data;
   }
 }

@@ -25,7 +25,6 @@ export class RegistrationEventEntity {
     name: 'trx_code',
     type: 'varchar',
     length: 20,
-    unique: true,
     nullable: true,
   })
   @Expose({ name: 'trx_code' })
