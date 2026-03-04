@@ -17,6 +17,7 @@ import { Response } from 'express';
 import { RegistrationEventsService } from './registration-events.service';
 import { CreateRegistrationEventDto } from './dto/create-registration-event.dto';
 import { UpdateRegistrationEventDto } from './dto/update-registration-event.dto';
+import { UpdateStatusByTrxCodeDto } from './dto/update-status-by-trx-code.dto';
 import { ReregisterDto } from './dto/reregister.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import {
@@ -117,6 +118,43 @@ export class RegistrationEventsController {
   }
 
   @Permissions('registration_event:read')
+  @Get('trx/:trxCode')
+  async findAllByTrxCode(
+    @Param('trxCode') trxCode: string,
+    @CurrentUser() currentUser: CurrentUserType,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    try {
+      const data =
+        await this.registrationEventsService.findAllByTrxCode(trxCode);
+      await this.logsService.createLog({
+        action: 'registration_event:read',
+        userId: currentUser.id,
+        status: 'SUCCESS',
+        statusCode: HttpStatus.OK,
+      });
+      res.status(HttpStatus.OK);
+      return createSuccessResponse(
+        'Get registrations by trx_code success',
+        data,
+      );
+    } catch (err) {
+      console.error('Failed get registrations by trx_code', err);
+      await this.logsService.createLog({
+        action: 'registration_event:read',
+        userId: currentUser?.id,
+        status: 'ERROR',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      });
+      res.status(HttpStatus.INTERNAL_SERVER_ERROR);
+      return createErrorResponse(
+        'Failed to get registrations by trx_code',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  @Permissions('registration_event:read')
   @Get(':id')
   async findOne(
     @Param('id', ParseUUIDPipe) id: string,
@@ -189,6 +227,48 @@ export class RegistrationEventsController {
       return createErrorResponse(
         err?.message ?? 'Failed to reregister',
         status,
+      );
+    }
+  }
+
+  @Permissions('registration_event:update')
+  @Patch('trx/:trxCode')
+  async updateStatusByTrxCode(
+    @Param('trxCode') trxCode: string,
+    @Body() dto: UpdateStatusByTrxCodeDto,
+    @CurrentUser() currentUser: CurrentUserType,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    try {
+      const data = await this.registrationEventsService.updateStatusByTrxCode(
+        trxCode,
+        dto.status,
+      );
+      await this.logsService.createLog({
+        action: 'registration_event:update',
+        userId: currentUser.id,
+        status: 'SUCCESS',
+        statusCode: HttpStatus.OK,
+      });
+      res.status(HttpStatus.OK);
+      return createSuccessResponse('Status updated successfully', {
+        registrations: data,
+      });
+    } catch (err) {
+      console.error('Failed update status by trx_code', err);
+      await this.logsService.createLog({
+        action: 'registration_event:update',
+        userId: currentUser?.id,
+        status: 'ERROR',
+        statusCode:
+          err?.status === 404 ? HttpStatus.NOT_FOUND : HttpStatus.BAD_REQUEST,
+      });
+      res.status(
+        err?.status === 404 ? HttpStatus.NOT_FOUND : HttpStatus.BAD_REQUEST,
+      );
+      return createErrorResponse(
+        err?.message ?? 'Failed to update status by trx_code',
+        err?.status === 404 ? HttpStatus.NOT_FOUND : HttpStatus.BAD_REQUEST,
       );
     }
   }

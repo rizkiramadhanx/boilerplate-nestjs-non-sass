@@ -164,6 +164,7 @@ export class RegistrationEventsService {
         plainToInstance(RegistrationEventEntity, r),
         { excludeExtraneousValues: true },
       ) as Record<string, unknown>;
+      plain.trx_code = r.trxCode ?? null;
       if (r.eventCategory) {
         plain.event_category = {
           id: r.eventCategory.id,
@@ -191,6 +192,45 @@ export class RegistrationEventsService {
     const meta: ResponseMeta = { page, limit, total, total_page: totalPage };
 
     return { data, meta };
+  }
+
+  /**
+   * List semua registrasi dengan trx_code yang sama.
+   */
+  async findAllByTrxCode(trxCode: string): Promise<Record<string, unknown>[]> {
+    const regs = await this.registrationRepo.find({
+      where: { trxCode },
+      relations: ['eventCategory', 'eventCategory.event'],
+      order: { createdAt: 'ASC' },
+    });
+    return regs.map((reg) => {
+      const plain = instanceToPlain(
+        plainToInstance(RegistrationEventEntity, reg),
+        { excludeExtraneousValues: true },
+      ) as Record<string, unknown>;
+      if (reg.eventCategory) {
+        plain.event_category = {
+          id: reg.eventCategory.id,
+          name: reg.eventCategory.name,
+        };
+        if (reg.eventCategory.event) {
+          const ev = reg.eventCategory.event;
+          plain.event = {
+            id: ev.id,
+            name: ev.name,
+            date:
+              ev.date instanceof Date
+                ? ev.date.toISOString().slice(0, 10)
+                : ((ev.date as string)?.slice(0, 10) ?? null),
+          };
+        } else {
+          plain.event = null;
+        }
+      } else {
+        plain.event = null;
+      }
+      return plain;
+    });
   }
 
   async findOne(id: string) {
@@ -225,6 +265,39 @@ export class RegistrationEventsService {
       plain.event = null;
     }
     return plain;
+  }
+
+  /**
+   * Update status semua registrasi dengan trx_code yang sama.
+   * Jika status = PAID, cek kuota per kategori (ensurePaidSlotAvailable) untuk tiap registrasi.
+   */
+  async updateStatusByTrxCode(
+    trxCode: string,
+    status: RegistrationEventStatus,
+  ): Promise<Record<string, unknown>[]> {
+    const regs = await this.registrationRepo.find({
+      where: { trxCode },
+      relations: ['eventCategory', 'eventCategory.event'],
+    });
+    if (!regs.length) {
+      throw new NotFoundException(
+        `Registrasi dengan trx_code "${trxCode}" tidak ditemukan`,
+      );
+    }
+    if (status === RegistrationEventStatus.PAID) {
+      for (const reg of regs) {
+        await this.ensurePaidSlotAvailable(reg.eventCategoryId, reg.id);
+      }
+    }
+    for (const reg of regs) {
+      reg.status = status;
+    }
+    const saved = await this.registrationRepo.save(regs);
+    return saved.map((r) =>
+      instanceToPlain(plainToInstance(RegistrationEventEntity, r), {
+        excludeExtraneousValues: true,
+      }),
+    ) as Record<string, unknown>[];
   }
 
   async update(id: string, dto: UpdateRegistrationEventDto) {

@@ -103,6 +103,7 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
     {
       "id": "550e8400-e29b-41d4-a716-446655440030",
       "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
+      "trx_code": "TRX-ABC123",
       "name": "Budi Santoso",
       "phone": "08123456789",
       "expired_at": "2025-10-14T23:59:59.000Z",
@@ -157,6 +158,55 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
 
 ---
 
+## 📌 List by trx_code
+
+**GET** `/api/registration-event/trx/:trxCode`
+
+Mengembalikan daftar semua registrasi yang memiliki `trx_code` yang sama (satu transaksi bisa punya banyak item registrasi). Urutan berdasarkan `created_at` ascending.
+
+**Permission:** `registration_event:read`
+
+### Path Parameters
+
+| Parameter | Tipe   | Keterangan        |
+| --------- | ------ | ------------------ |
+| trxCode   | string | Kode transaksi (contoh: `TRX-ABC123`) |
+
+### Example
+
+```
+GET /api/registration-event/trx/TRX-ABC123
+```
+
+### Response
+
+```json
+{
+  "status": 200,
+  "message": "Get registrations by trx_code success",
+  "data": [
+    {
+      "id": "uuid-reg-1",
+      "event_category_id": "uuid-kategori",
+      "trx_code": "TRX-ABC123",
+      "name": "Budi",
+      "phone": "08123456789",
+      "expired_at": "...",
+      "time_reregistration": null,
+      "status": "PENDING",
+      "created_at": "...",
+      "updated_at": "...",
+      "event_category": { "id": "...", "name": "Kategori A" },
+      "event": { "id": "...", "name": "Event Name", "date": "2025-12-01" }
+    }
+  ]
+}
+```
+
+Jika tidak ada registrasi dengan `trx_code` tersebut, response tetap **200** dengan `data: []`.
+
+---
+
 ## 📌 Update Registration Event
 
 **PATCH** `/api/registration-event/:id`
@@ -187,6 +237,64 @@ GET /api/registration-event?page=1&limit=10&event_category_id=550e8400-e29b-41d4
   "data": { ... }
 }
 ```
+
+---
+
+## 📌 Update Status by trx_code
+
+**PATCH** `/api/registration-event/trx/:trxCode`
+
+Mengupdate **status** semua registrasi yang memiliki `trx_code` yang sama (satu transaksi bisa punya banyak baris registrasi). Berguna untuk konfirmasi pembayaran sekaligus untuk seluruh item dalam satu transaksi.
+
+**Permission:** `registration_event:update`
+
+### Path Parameters
+
+| Parameter | Tipe   | Keterangan        |
+| --------- | ------ | ------------------ |
+| trxCode   | string | Kode transaksi (contoh: `TRX-ABC123`) |
+
+### Request Body
+
+```json
+{
+  "status": "PAID"
+}
+```
+
+| Field  | Tipe   | Wajib | Keterangan                                                                 |
+| ------ | ------ | ----- | --------------------------------------------------------------------------- |
+| status | string | ✅    | Salah satu: `PENDING` \| `REJECTED` \| `PAID` \| `EXPIRED`                  |
+
+### Response (Success)
+
+```json
+{
+  "status": 200,
+  "message": "Status updated successfully",
+  "data": {
+    "registrations": [
+      {
+        "id": "uuid-reg-1",
+        "event_category_id": "uuid-kategori",
+        "trx_code": "TRX-ABC123",
+        "name": "Budi",
+        "phone": "08123456789",
+        "expired_at": "...",
+        "time_reregistration": null,
+        "status": "PAID",
+        "created_at": "...",
+        "updated_at": "..."
+      }
+    ]
+  }
+}
+```
+
+### Error Responses
+
+- **404** – Tidak ada registrasi dengan `trx_code` tersebut: `"Registrasi dengan trx_code \"...\" tidak ditemukan"`
+- **400** – Kuota kategori penuh (saat mengubah status ke `PAID`): `"Kuota peserta untuk kategori ini sudah penuh (max ...)"`
 
 ---
 
@@ -252,8 +360,10 @@ Response sama dengan **Get Registration Event By ID** (data registrasi ter-updat
 | Endpoint                                      | Permission                  |
 | --------------------------------------------- | --------------------------- |
 | `GET /api/registration-event`                  | `registration_event:read`   |
+| `GET /api/registration-event/trx/:trxCode`     | `registration_event:read`   |
 | `GET /api/registration-event/:id`              | `registration_event:read`   |
 | `POST /api/registration-event`                | `registration_event:create` |
+| `PATCH /api/registration-event/trx/:trxCode`   | `registration_event:update` |
 | `POST /api/registration-event/:id/reregister`  | `registration_event:update` |
 | `PATCH /api/registration-event/:id`            | `registration_event:update` |
 | `DELETE /api/registration-event/:id`          | `registration_event:delete` |
