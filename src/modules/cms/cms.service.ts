@@ -104,4 +104,59 @@ export class CmsService {
     );
     return result.data;
   }
+
+  /**
+   * Public: cek transaksi by trx_code. Return list registrasi dan status (status dari item pertama).
+   */
+  async checkTrx(trxCode: string) {
+    const list = await this.registrationEventsService.findAllByTrxCode(trxCode);
+    const status =
+      list.length > 0 ? ((list[0].status as string) ?? null) : null;
+    return { list, status };
+  }
+
+  /**
+   * Public: get event category by ID dengan name_event, name_event_category, date, dan list participants.
+   */
+  async getEventCategoryDetail(id: string) {
+    const category = await this.eventCategoriesService.findOne(id);
+    const event = category.event as Record<string, unknown> | null;
+    const name_event = event?.name ?? null;
+    const date =
+      event?.date != null
+        ? typeof event.date === 'string'
+          ? (event.date as string).slice(0, 10)
+          : ((event.date as Date)?.toISOString?.()?.slice(0, 10) ?? null)
+        : null;
+    const address = (event?.address as string) ?? null;
+    const name_event_category = (category.name as string) ?? null;
+
+    const { data: rawList } = await this.participantsService.findAll(
+      { page: 1, limit: 1000 },
+      id,
+    );
+    const list = rawList
+      .map((p: Record<string, unknown>) => {
+        const out = { ...p };
+        delete out.event_category;
+        return out;
+      })
+      .sort((a, b) => {
+        const da = a.created_at
+          ? new Date(a.created_at as string).getTime()
+          : 0;
+        const db = b.created_at
+          ? new Date(b.created_at as string).getTime()
+          : 0;
+        return db - da;
+      });
+
+    return {
+      name_event,
+      name_event_category,
+      date,
+      address,
+      list,
+    };
+  }
 }

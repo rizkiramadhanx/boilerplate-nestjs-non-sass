@@ -83,6 +83,60 @@ Mengembalikan daftar event category untuk satu event. `:id` = event ID (UUID).
 
 ---
 
+## Get Event Category Detail (by ID)
+
+**GET** `/api/cms/event-category/:id`
+
+Mengembalikan detail satu event category beserta nama event, nama kategori, tanggal event, dan daftar peserta (participants) untuk kategori tersebut. `:id` = event category ID (UUID).
+
+### Path Parameters
+
+| Parameter | Tipe          | Keterangan           |
+| --------- | ------------- | -------------------- |
+| id        | string (UUID) | Event category ID    |
+
+### Response
+
+```json
+{
+  "message": "OK",
+  "code": 200,
+  "status": "success",
+  "data": {
+    "name_event": "Nama Event",
+    "name_event_category": "Kategori A",
+    "date": "2025-12-01",
+    "address": "Jl. Venue No. 1, Jakarta",
+    "list": [
+      {
+        "id": "uuid-participant",
+        "event_category_id": "uuid-category",
+        "name": "Budi",
+        "bird_name": "Kacer",
+        "address": "Jakarta",
+        "position": 1,
+        "created_at": "2025-10-14T12:00:00.000Z",
+        "updated_at": "2025-10-14T12:00:00.000Z"
+      }
+    ]
+  }
+}
+```
+
+| Field               | Keterangan                                      |
+| ------------------- | ----------------------------------------------- |
+| name_event          | Nama event (dari event)                         |
+| name_event_category | Nama kategori event                             |
+| date                | Tanggal event (YYYY-MM-DD)                      |
+| address             | Alamat/lokasi event                             |
+| list                | Array peserta (participants) untuk kategori ini, urut `created_at` terbaru; tanpa field `event_category` |
+
+### Error Responses
+
+- **404** – Event category tidak ditemukan.
+
+---
+
 ## Register (Public)
 
 **POST** `/api/cms/register`
@@ -146,6 +200,62 @@ Mendaftarkan peserta ke satu atau beberapa event category. Body berisi `name`, `
 
 - **400** – Validasi gagal (name/phone kosong, data kosong, id_event_category invalid, qty di luar 1–50) atau kuota kategori penuh.
 - **404** – Salah satu event category tidak ditemukan.
+
+---
+
+## Check TRX (Public)
+
+**POST** `/api/cms/check-trx`
+
+Mengecek transaksi berdasarkan `trx_code`. Mengembalikan daftar registrasi dengan trx_code tersebut dan status (status dari item pertama; semua item dalam satu trx biasanya sama).
+
+### Request Body
+
+```json
+{
+  "trx_code": "TRX-ABC123"
+}
+```
+
+| Field     | Tipe   | Wajib | Keterangan        |
+| --------- | ------ | ----- | ----------------- |
+| trx_code  | string | ✅    | Kode transaksi    |
+
+### Response (Success)
+
+```json
+{
+  "message": "OK",
+  "code": 200,
+  "status": "success",
+  "data": {
+    "status": "PENDING",
+    "list": [
+      {
+        "id": "uuid-reg-1",
+        "event_category_id": "uuid-kategori",
+        "trx_code": "TRX-ABC123",
+        "name": "Budi",
+        "phone": "08123456789",
+        "expired_at": "...",
+        "time_reregistration": null,
+        "status": "PENDING",
+        "created_at": "...",
+        "updated_at": "...",
+        "event_category": { "id": "...", "name": "Kategori A" },
+        "event": { "id": "...", "name": "Event Name", "date": "2025-12-01" }
+      }
+    ]
+  }
+}
+```
+
+| Field  | Keterangan                                                                 |
+| ------ | -------------------------------------------------------------------------- |
+| status | Status transaksi (dari registrasi pertama); `PENDING` \| `REJECTED` \| `PAID` \| `EXPIRED` |
+| list   | Array registrasi dengan trx_code tersebut (urut `created_at` ASC)           |
+
+Jika `trx_code` tidak ditemukan: `list: []`, `status: null`.
 
 ---
 

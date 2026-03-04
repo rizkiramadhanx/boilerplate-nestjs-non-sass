@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { CmsService, CmsEventFilter } from './cms.service';
 import { RegisterEventDto } from './dto/register-event.dto';
+import { CheckTrxDto } from './dto/check-trx.dto';
 import { createSuccessResponse } from '../../common/type/response';
 
 @Controller('cms')
@@ -43,6 +44,24 @@ export class CmsController {
   async getEventCategoriesByEvent(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.cmsService.getEventCategoriesByEvent(id);
     return createSuccessResponse('OK', { data });
+  }
+
+  /**
+   * Public API: get event category by ID (name_event, name_event_category, date, list participants). No auth required.
+   */
+  @Get('event-category/:id')
+  async getEventCategoryDetail(@Param('id', ParseUUIDPipe) id: string) {
+    const data = await this.cmsService.getEventCategoryDetail(id);
+    return createSuccessResponse('OK', data);
+  }
+
+  /**
+   * Public API: check transaksi by trx_code. Body: { trx_code }. Return list + status. No auth required.
+   */
+  @Post('check-trx')
+  async checkTrx(@Body() dto: CheckTrxDto) {
+    const data = await this.cmsService.checkTrx(dto.trx_code);
+    return createSuccessResponse('OK', data);
   }
 
   /**
