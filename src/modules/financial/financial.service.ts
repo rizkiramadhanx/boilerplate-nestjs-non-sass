@@ -147,6 +147,9 @@ export class FinancialService {
    */
   async findAllByEvent(eventId: string): Promise<{
     event: { id: string; name: string | null };
+    sum_ticket: number;
+    sum_price: number;
+    sum_event_category: number;
     event_category: Array<{
       event_category: { id: string; name: string | null };
       data: FinancialRowObject[];
@@ -178,8 +181,14 @@ export class FinancialService {
         data: rows.map((r) => this.toRowObject(r)),
       }),
     );
+    const sum_ticket = list.length;
+    const sum_price = list.reduce((acc, r) => acc + (r.price ?? 0), 0);
+    const sum_event_category = byCategory.size;
     return {
       event: { id: eventId, name: eventName },
+      sum_ticket,
+      sum_price,
+      sum_event_category,
       event_category,
     };
   }
