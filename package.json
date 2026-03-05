@@ -6,6 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "prepare": "husky",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
@@ -23,7 +24,8 @@
     "migration:run": "npm run typeorm -- migration:run -d src/config/typeorm.config.ts",
     "migration:revert": "npm run typeorm -- migration:revert -d src/config/typeorm.config.ts",
     "migration:create": "npm run typeorm -- migration:create",
-    "migration:show": "npm run typeorm -- migration:show -d src/config/typeorm.config.ts"
+    "migration:show": "npm run typeorm -- migration:show -d src/config/typeorm.config.ts",
+    "prepare": "husky"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^2.0.2",
@@ -77,6 +79,7 @@
     "eslint": "^8.42.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.0",
+    "husky": "^9.1.7",
     "jest": "^29.5.0",
     "prettier": "^3.0.0",
     "source-map-support": "^0.5.21",
