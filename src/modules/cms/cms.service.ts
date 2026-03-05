@@ -166,6 +166,27 @@ export class CmsService {
       pengajuan_nominasi: Array.isArray(a.value) ? a.value : [],
     }));
 
+    const scoreByPosition = new Map<number, number>();
+    for (const a of assessments) {
+      const positions = Array.isArray(a.value) ? (a.value as number[]) : [];
+      const unique = [...new Set(positions)];
+      for (const pos of unique) {
+        scoreByPosition.set(pos, (scoreByPosition.get(pos) ?? 0) + 1);
+      }
+    }
+    const recapPointMap = new Map<number, number[]>();
+    for (const [pos, score] of scoreByPosition.entries()) {
+      const arr = recapPointMap.get(score) ?? [];
+      arr.push(pos);
+      recapPointMap.set(score, arr);
+    }
+    const recap_point = Array.from(recapPointMap.entries())
+      .sort((a, b) => b[0] - a[0])
+      .map(([point, positions]) => ({
+        point,
+        position: positions.sort((a, b) => a - b),
+      }));
+
     const { data: rawList } = await this.participantsService.findAll(
       { page: 1, limit: 1000 },
       eventCategoryId,
@@ -187,6 +208,7 @@ export class CmsService {
       date,
       address,
       rekap_ajuan_juri,
+      recap_point,
       list,
     };
   }

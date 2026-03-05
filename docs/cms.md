@@ -363,7 +363,7 @@ Tidak memerlukan autentikasi.
 
 **GET** `/api/cms/participant/event-category-winner/:id`
 
-Mengembalikan data untuk tampilan pemenang: info event, **rekap ajuan juri** (nama juri + pengajuan nominasi), dan **daftar pemenang** (participant dengan ranking, urut peringkat). Sesuai tampilan layar "Rekap Ajuan Juri" dan Rekap Point.
+Mengembalikan data untuk tampilan pemenang: info event, **rekap ajuan juri** (nama juri + pengajuan nominasi), **rekap point** (jumlah juri yang memilih per peserta), dan **daftar pemenang** (participant dengan ranking, urut peringkat). Sesuai tampilan layar "Rekap Ajuan Juri" dan Rekap Point.
 
 ### Path Parameters
 
@@ -400,6 +400,12 @@ Mengembalikan data untuk tampilan pemenang: info event, **rekap ajuan juri** (na
         "name": "Juri D",
         "pengajuan_nominasi": [14, 3, 23, 21, 2]
       }
+    ],
+    "recap_point": [
+      { "point": 4, "position": [14, 23] },
+      { "point": 3, "position": [2, 3] },
+      { "point": 2, "position": [6, 7] },
+      { "point": 1, "position": [17, 21] }
     ],
     "list": [
       {
@@ -438,6 +444,7 @@ Mengembalikan data untuk tampilan pemenang: info event, **rekap ajuan juri** (na
 | date                | Tanggal event (YYYY-MM-DD) |
 | address             | Alamat/lokasi event |
 | rekap_ajuan_juri    | Array per juri: `name` (label juri), `pengajuan_nominasi` (array position peserta yang dinominasikan). |
+| recap_point         | Rekap point: tiap entry berisi `point` (jumlah juri yang memilih) dan `position` (array nomor urut peserta yang mendapat point tersebut). Diurutkan descending by point. |
 | list                | Daftar pemenang: hanya participant yang punya `ranking` (hasil process), urut per ranking. Tiap item format sama participant (id, name, bird_name, position, ranking, score, ...). |
 
 Tidak memerlukan autentikasi.
