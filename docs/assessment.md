@@ -2,7 +2,7 @@
 
 **Base path:** `/api/event-category/:eventCategoryId/assessment`
 
-Assessment (penilaian juri) untuk lomba burung: menyimpan nominasi per juri dan menghitung ranking juara. Semua endpoint membutuhkan **JWT** dan permission assessment: `assessment:read`, `assessment:create`, `assessment:update`, `assessment:delete`, `assessment:process`. `:eventCategoryId` adalah **UUID** event category.
+Assessment (penilaian juri) untuk lomba burung: menyimpan **Rekap Ajuan Juri** (nominasi per juri) dan lewat **Process** menghasilkan **Rekap Point** (skor & ranking per peserta). Semua endpoint membutuhkan **JWT** dan permission assessment: `assessment:read`, `assessment:create`, `assessment:update`, `assessment:delete`, `assessment:process`. `:eventCategoryId` adalah **UUID** event category.
 
 ---
 
@@ -72,12 +72,26 @@ Menghitung ranking juara dari data assessment (tombol Process). Tidak ada body.
 | --------------- | -----| ------------------ |
 | eventCategoryId | UUID | Event category ID  |
 
-### Ranking logic
+### Alur proses (sesuai tampilan Rekap Ajuan Juri → Rekap Point)
 
-- Setiap baris assessment = satu juri; `value` = array participant position (urutan pilihan).
-- Bobot: **index 0** = 5 poin, **index 1** = 3 poin, **index 2** = 1 poin.
-- Skor dijumlah per participant. Tie-break: (1) jumlah nominasi lebih banyak menang, (2) jumlah pilihan posisi 1 lebih banyak.
-- Hasil ranking disimpan ke `participant.ranking` dan `participant.score` (total skor), lalu dikembalikan.
+1. **Input — Rekap Ajuan Juri**  
+   Data diambil dari list assessment: tiap baris = satu juri (kolom `name`), dengan **Pengajuan Nominasi** = kolom `value` (array nomor position peserta yang dinominasikan).
+
+2. **Proses**  
+   - **Tidak ada bobot juri**: tiap juri hanya memberi nilai **1** per nominasi (satu juri = maksimal nilai 1 per peserta yang ia pilih).  
+   - Dari tiap juri, peserta yang ada di `value` dapat 1 poin (per juri, per peserta hanya dihitung sekali meski muncul berkali di list).  
+   - **Nilai max peserta = jumlah juri** (jika semua juri memilih peserta tersebut).  
+   - Poin dijumlahkan **per peserta**. Urutan: skor tertinggi dulu. **Satu juara bisa diisi beberapa peserta** (skor sama = peringkat sama, mis. juara 1 bisa ada 3 peserta).
+
+3. **Output — Rekap Point**  
+   Per peserta dihitung **total skor** dan **ranking**. Nilai disimpan ke tabel `participant`: kolom `score` (total skor) dan `ranking` (peringkat). Peserta yang tidak pernah dinominasikan: `score` dan `ranking` = `null`.
+
+### Ranking logic (ringkas)
+
+- Setiap baris assessment = satu juri; `value` = array participant position yang dinominasikan.
+- **Tidak ada bobot**: tiap nominasi = 1 poin. Nilai max = jumlah juri.
+- Skor dijumlah per participant. Peringkat sama jika skor sama (satu juara bisa beberapa peserta).
+- Hasil disimpan ke `participant.ranking` dan `participant.score`, lalu dikembalikan.
 
 ### Response
 
@@ -90,20 +104,27 @@ Menghitung ranking juara dari data assessment (tombol Process). Tidak ada body.
     {
       "participant_id": "550e8400-e29b-41d4-a716-446655440050",
       "position": 1,
-      "total_skor": 16,
+      "total_skor": 4,
       "ranking": 1,
       "name": "John Doe"
     },
     {
       "participant_id": "550e8400-e29b-41d4-a716-446655440051",
       "position": 2,
-      "total_skor": 12,
-      "ranking": 2,
+      "total_skor": 4,
+      "ranking": 1,
       "name": "Jane Doe"
     },
     {
       "participant_id": "550e8400-e29b-41d4-a716-446655440052",
       "position": 3,
+      "total_skor": 2,
+      "ranking": 3,
+      "name": "Participant C"
+    },
+    {
+      "participant_id": "550e8400-e29b-41d4-a716-446655440053",
+      "position": 4,
       "total_skor": null,
       "ranking": null,
       "name": "Participant tanpa nominasi"
@@ -112,6 +133,7 @@ Menghitung ranking juara dari data assessment (tombol Process). Tidak ada body.
 }
 ```
 
+- `total_skor` maksimal = jumlah juri (tiap juri kasih nilai 1). Skor sama → peringkat sama (satu juara bisa beberapa peserta).
 - Field `position` dan `name`: jika tidak ada maka `null`.
 - Peserta yang **tidak ada di list** (tidak pernah dinominasikan oleh juri): `total_skor` dan `ranking` dikembalikan `null`; tetap muncul di response.
 

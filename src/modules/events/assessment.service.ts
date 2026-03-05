@@ -11,13 +11,10 @@ import { EventCategoryEntity } from './entities/event-category.entity';
 import { CreateAssessmentDto } from './dto/create-assessment.dto';
 import { UpdateAssessmentDto } from './dto/update-assessment.dto';
 
-/** Position weights: 1 = 5 pts, 2 = 3 pts, 3 = 1 pt */
-const POSITION_WEIGHT: Record<number, number> = {
-  1: 5,
-  2: 3,
-  3: 1,
-};
-
+/**
+ * Tidak ada bobot juri: tiap juri kasih nilai 1 per nominasi.
+ * Nilai max peserta = jumlah juri. Satu juara bisa diisi beberapa peserta (peringkat sama).
+ */
 export interface RankingItem {
   participant_id: string;
   position: number | null;
@@ -154,9 +151,9 @@ export class AssessmentService {
   }
 
   /**
-   * Calculate contest ranking from assessment data.
-   * Each row = one judge: name = judge label, value = array of participant positions [1st, 2nd, 3rd].
-   * Weights: index 0 = 5 pts, 1 = 3 pts, 2 = 1 pt. Tie-break: more nominations; then more 1st-place votes.
+   * Process ranking: Rekap Ajuan Juri → Rekap Point.
+   * Tidak ada bobot juri: tiap juri kasih nilai 1 per nominasi. Nilai max = jumlah juri.
+   * Satu juara bisa diisi beberapa peserta (skor sama = peringkat sama).
    */
   async processRanking(eventCategoryId: string): Promise<RankingItem[]> {
     const category = await this.eventCategoryRepo.findOne({
@@ -176,50 +173,28 @@ export class AssessmentService {
       where: { eventCategoryId },
     });
 
-    const map = new Map<
-      string,
-      { totalSkor: number; countNominasi: number; countPosisi1: number }
-    >();
+    const map = new Map<string, number>();
 
     for (const row of assessmentList) {
       const positions = Array.isArray(row.value) ? row.value : [];
-      positions.forEach((participantPosition, index) => {
+      const uniquePositions = [...new Set(positions)];
+      for (const participantPosition of uniquePositions) {
         const participant = positionToParticipant.get(participantPosition);
-        if (!participant) return;
-        const posisi = index + 1;
-        const poin = POSITION_WEIGHT[posisi] ?? 0;
+        if (!participant) continue;
         const id = participant.id;
-        const existing = map.get(id);
-        if (existing) {
-          existing.totalSkor += poin;
-          existing.countNominasi += 1;
-          if (posisi === 1) existing.countPosisi1 += 1;
-        } else {
-          map.set(id, {
-            totalSkor: poin,
-            countNominasi: 1,
-            countPosisi1: posisi === 1 ? 1 : 0,
-          });
-        }
-      });
+        map.set(id, (map.get(id) ?? 0) + 1);
+      }
     }
 
-    const items = Array.from(map.entries()).map(([participant_id, data]) => ({
-      participant_id,
-      total_skor: data.totalSkor,
-      count_nominasi: data.countNominasi,
-      count_posisi_1: data.countPosisi1,
-    }));
+    const items = Array.from(map.entries())
+      .map(([participant_id, total_skor]) => ({ participant_id, total_skor }))
+      .sort((a, b) => b.total_skor - a.total_skor);
 
-    items.sort((a, b) => {
-      if (b.total_skor !== a.total_skor) return b.total_skor - a.total_skor;
-      if (b.count_nominasi !== a.count_nominasi)
-        return b.count_nominasi - a.count_nominasi;
-      return b.count_posisi_1 - a.count_posisi_1;
-    });
-
-    const rankedIds = new Set(items.map((i) => i.participant_id));
+    let currentRank = 1;
     const rankingResult: RankingItem[] = items.map((item, index) => {
+      if (index > 0 && item.total_skor < items[index - 1].total_skor) {
+        currentRank = index + 1;
+      }
       const participant = participants.find(
         (p) => p.id === item.participant_id,
       );
@@ -227,10 +202,12 @@ export class AssessmentService {
         participant_id: item.participant_id,
         position: participant?.position ?? null,
         total_skor: item.total_skor,
-        ranking: index + 1,
+        ranking: currentRank,
         name: participant?.name ?? null,
       };
     });
+
+    const rankedIds = new Set(items.map((i) => i.participant_id));
 
     // Peserta yang tidak ada di list (tidak pernah dinominasikan) → total_skor & ranking null
     for (const participant of participants) {
