@@ -6,6 +6,7 @@ import { EventEntity } from '../events/entities/event.entity';
 import { RegistrationEventEntity } from '../events/entities/registration-event.entity';
 import { EventCategoryEntity } from '../events/entities/event-category.entity';
 import { RegistrationEventStatus } from '../events/entities/registration-event-status.enum';
+import { FinancialEntity } from '../financial/entities/financial.entity';
 
 @Injectable()
 export class DashboardService {
@@ -18,6 +19,8 @@ export class DashboardService {
     private readonly registrationRepo: Repository<RegistrationEventEntity>,
     @InjectRepository(EventCategoryEntity)
     private readonly eventCategoryRepo: Repository<EventCategoryEntity>,
+    @InjectRepository(FinancialEntity)
+    private readonly financialRepo: Repository<FinancialEntity>,
   ) {}
 
   /** Total count user */
@@ -45,6 +48,30 @@ export class DashboardService {
         .getCount(),
     ]);
     return { past, all, upcoming };
+  }
+
+  /** Summary: tiket terjual, jumlah event, sum pendapatan */
+  async getSummary(): Promise<{
+    tiket_terjual: number;
+    jumlah_event: number;
+    sum_pendapatan: number;
+  }> {
+    const [tiket_terjual, jumlah_event, revenueResult] = await Promise.all([
+      this.registrationRepo.count({
+        where: { status: RegistrationEventStatus.PAID },
+      }),
+      this.eventRepo.count(),
+      this.financialRepo
+        .createQueryBuilder('f')
+        .select('COALESCE(SUM(f.price), 0)', 'total')
+        .getRawOne<{ total: string }>(),
+    ]);
+
+    return {
+      tiket_terjual,
+      jumlah_event,
+      sum_pendapatan: parseInt(revenueResult?.total ?? '0', 10),
+    };
   }
 
   /** Registration counts by status (pending, rejected, expired, paid), optional event_id filter */

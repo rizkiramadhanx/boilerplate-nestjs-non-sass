@@ -10,6 +10,14 @@ import { Permissions } from '../auth/decorators/permissions.decorator';
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
+  /** GET /dashboard/summary - tiket terjual, jumlah event, sum pendapatan */
+  @Permissions('dashboard:read')
+  @Get('summary')
+  async getSummary() {
+    const result = await this.dashboardService.getSummary();
+    return createSuccessResponse('OK', result);
+  }
+
   /** GET /dashboard/users/count - total user count */
   @Permissions('dashboard:read', 'user:read')
   @Get('users/count')

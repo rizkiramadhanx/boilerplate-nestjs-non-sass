@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { EventEntity } from '../events/entities/event.entity';
+import { ParticipantEntity } from '../events/entities/participant.entity';
+import { RegistrationEventEntity } from '../events/entities/registration-event.entity';
+import { RegistrationEventStatus } from '../events/entities/registration-event-status.enum';
 import { RegistrationEventsService } from '../events/registration-events.service';
 import { ParticipantsService } from '../events/participants.service';
 import { EventCategoriesService } from '../events/event-categories.service';
@@ -43,11 +46,34 @@ export class CmsService {
   constructor(
     @InjectRepository(EventEntity)
     private readonly eventRepo: Repository<EventEntity>,
+    @InjectRepository(ParticipantEntity)
+    private readonly participantRepo: Repository<ParticipantEntity>,
+    @InjectRepository(RegistrationEventEntity)
+    private readonly registrationRepo: Repository<RegistrationEventEntity>,
     private readonly registrationEventsService: RegistrationEventsService,
     private readonly participantsService: ParticipantsService,
     private readonly eventCategoriesService: EventCategoriesService,
     private readonly assessmentService: AssessmentService,
   ) {}
+
+  /**
+   * Public: landing page stats — jumlah_pemenang, tiket_terjual, jumlah_event, jumlah_juri.
+   */
+  async getStats(): Promise<{
+    jumlah_pemenang: number;
+    tiket_terjual: number;
+    jumlah_event: number;
+    jumlah_juri: number;
+  }> {
+    const [jumlah_pemenang, tiket_terjual, jumlah_event] = await Promise.all([
+      this.participantRepo.count({ where: { ranking: Not(IsNull()) } }),
+      this.registrationRepo.count({
+        where: { status: RegistrationEventStatus.PAID },
+      }),
+      this.eventRepo.count(),
+    ]);
+    return { jumlah_pemenang, tiket_terjual, jumlah_event, jumlah_juri: 10 };
+  }
 
   /**
    * Public: get all events with filter all | ended | akan_mulai

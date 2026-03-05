@@ -17,6 +17,15 @@ export class CmsController {
   constructor(private readonly cmsService: CmsService) {}
 
   /**
+   * Public API: landing page stats. No auth required.
+   */
+  @Get('stats')
+  async getStats() {
+    const data = await this.cmsService.getStats();
+    return createSuccessResponse('OK', data);
+  }
+
+  /**
    * Public API: get all events. No auth required.
    * Query: filter = all | ended | akan_mulai
    */
