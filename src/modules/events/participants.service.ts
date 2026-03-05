@@ -15,6 +15,8 @@ function toPlainParticipant(p: ParticipantEntity): Record<string, unknown> {
   plain.bird_name = p.birdName ?? plain.bird_name ?? null;
   plain.address = p.address ?? plain.address ?? null;
   plain.position = p.position ?? plain.position ?? null;
+  plain.ranking = p.ranking ?? plain.ranking ?? null;
+  plain.score = p.score ?? plain.score ?? null;
   plain.created_at =
     p.createdAt != null
       ? typeof p.createdAt === 'string'
@@ -84,7 +86,7 @@ export class ParticipantsService {
         const participants = await this.participantRepo.find({
           where: { eventCategoryId: cat.id },
           relations: ['eventCategory'],
-          order: { position: 'ASC', createdAt: 'DESC' },
+          order: { ranking: 'ASC', createdAt: 'DESC' },
         });
         return {
           event_category: { id: cat.id, name: cat.name },

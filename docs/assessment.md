@@ -12,10 +12,15 @@ Assessment (penilaian juri) untuk lomba burung: menyimpan nominasi per juri dan 
 | ------------------- | ---------- | ----------- |
 | `id`                | UUID       | Primary key |
 | `event_category_id` | UUID       | Event category |
-| `name`              | string     | Label juri (contoh: "Juri A") |
-| `value`             | number[]   | Array **participant position** (urutan pilihan 1, 2, 3). Isi dari `participant.position` |
+| `name`              | string \| null | Label juri (contoh: "Juri A"). Jika tidak dicantumkan maka `null`. |
+| `value`             | number[] \| null | Array **participant position** (urutan pilihan 1, 2, 3). Isi dari `participant.position`. Jika tidak dicantumkan maka `null`. |
 
 **Contoh:** Satu baris assessment = satu juri. `name: "Juri A"`, `value: [1, 2, 3]` = pilihan 1 = participant dengan `position === 1`, pilihan 2 = `position === 2`, pilihan 3 = `position === 3`.
+
+### Validation (create & update)
+
+- Setiap angka di **value** harus berupa **position** yang benar-benar ada di event category tersebut (ada participant dengan `position` tersebut).
+- Jika ada position yang tidak ada, API mengembalikan **400 Bad Request** dengan pesan daftar position yang invalid dan daftar position yang valid.
 
 ---
 
@@ -72,7 +77,7 @@ Menghitung ranking juara dari data assessment (tombol Process). Tidak ada body.
 - Setiap baris assessment = satu juri; `value` = array participant position (urutan pilihan).
 - Bobot: **index 0** = 5 poin, **index 1** = 3 poin, **index 2** = 1 poin.
 - Skor dijumlah per participant. Tie-break: (1) jumlah nominasi lebih banyak menang, (2) jumlah pilihan posisi 1 lebih banyak.
-- Hasil ranking disimpan ke `participant.ranking` dan dikembalikan.
+- Hasil ranking disimpan ke `participant.ranking` dan `participant.score` (total skor), lalu dikembalikan.
 
 ### Response
 
@@ -95,10 +100,20 @@ Menghitung ranking juara dari data assessment (tombol Process). Tidak ada body.
       "total_skor": 12,
       "ranking": 2,
       "name": "Jane Doe"
+    },
+    {
+      "participant_id": "550e8400-e29b-41d4-a716-446655440052",
+      "position": 3,
+      "total_skor": null,
+      "ranking": null,
+      "name": "Participant tanpa nominasi"
     }
   ]
 }
 ```
+
+- Field `position` dan `name`: jika tidak ada maka `null`.
+- Peserta yang **tidak ada di list** (tidak pernah dinominasikan oleh juri): `total_skor` dan `ranking` dikembalikan `null`; tetap muncul di response.
 
 ---
 
@@ -169,6 +184,8 @@ Menghitung ranking juara dari data assessment (tombol Process). Tidak ada body.
 | ----- | -------- | -------- | ----------- |
 | name  | string   | No       | Label juri (max 255) |
 | value | number[] | No       | Array participant position (max 10) |
+
+**Catatan:** Field yang **tidak dicantumkan** di body akan diset ke `null` (nilai lama ditimpa).
 
 ### Response
 

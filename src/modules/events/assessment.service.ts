@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AssessmentEntity } from './entities/assessment.entity';
@@ -17,9 +21,9 @@ const POSITION_WEIGHT: Record<number, number> = {
 export interface RankingItem {
   participant_id: string;
   position: number | null;
-  total_skor: number;
-  ranking: number;
-  name?: string;
+  total_skor: number | null;
+  ranking: number | null;
+  name: string | null;
 }
 
 @Injectable()
@@ -32,6 +36,32 @@ export class AssessmentService {
     @InjectRepository(EventCategoryEntity)
     private readonly eventCategoryRepo: Repository<EventCategoryEntity>,
   ) {}
+
+  /**
+   * Validates that every position in value exists as participant.position in the event category.
+   * @throws BadRequestException if any position is not found
+   */
+  private async validatePositionsExist(
+    eventCategoryId: string,
+    value: number[],
+  ): Promise<void> {
+    if (!Array.isArray(value) || value.length === 0) return;
+    const participants = await this.participantRepo.find({
+      where: { eventCategoryId },
+      select: ['position'],
+    });
+    const existingPositions = new Set(
+      participants
+        .map((p) => p.position)
+        .filter((pos): pos is number => pos != null),
+    );
+    const invalid = value.filter((pos) => !existingPositions.has(pos));
+    if (invalid.length > 0) {
+      throw new BadRequestException(
+        `Posisi tidak ditemukan di kategori event ini: ${invalid.join(', ')}. Posisi yang valid: ${[...existingPositions].sort((a, b) => a - b).join(', ') || 'tidak ada'}`,
+      );
+    }
+  }
 
   async findByEventCategory(eventCategoryId: string) {
     const category = await this.eventCategoryRepo.findOne({
@@ -63,10 +93,15 @@ export class AssessmentService {
     });
     if (!category) throw new NotFoundException('Event category not found');
 
+    const value = Array.isArray(dto.value) ? dto.value : null;
+    if (value && value.length > 0) {
+      await this.validatePositionsExist(eventCategoryId, value);
+    }
+
     const assessment = this.assessmentRepo.create({
       eventCategoryId,
       name: dto.name != null ? String(dto.name).trim() || null : null,
-      value: Array.isArray(dto.value) ? dto.value : null,
+      value,
     });
     const saved = await this.assessmentRepo.save(assessment);
     return {
@@ -82,10 +117,23 @@ export class AssessmentService {
   async update(id: string, dto: UpdateAssessmentDto) {
     const p = await this.assessmentRepo.findOne({ where: { id } });
     if (!p) throw new NotFoundException('Assessment not found');
-    if (dto.name !== undefined)
-      p.name = dto.name != null ? String(dto.name).trim() || null : null;
-    if (dto.value !== undefined)
-      p.value = Array.isArray(dto.value) ? dto.value : null;
+    // Jika field tidak dicantumkan di body → set null (timpa nilai lama)
+    p.name =
+      dto.name === undefined
+        ? null
+        : dto.name != null
+          ? String(dto.name).trim() || null
+          : null;
+    const value =
+      dto.value === undefined
+        ? null
+        : Array.isArray(dto.value)
+          ? dto.value
+          : null;
+    if (value && value.length > 0) {
+      await this.validatePositionsExist(p.eventCategoryId, value);
+    }
+    p.value = value;
     await this.assessmentRepo.save(p);
     const updated = await this.assessmentRepo.findOne({ where: { id } });
     return {
@@ -170,6 +218,7 @@ export class AssessmentService {
       return b.count_posisi_1 - a.count_posisi_1;
     });
 
+    const rankedIds = new Set(items.map((i) => i.participant_id));
     const rankingResult: RankingItem[] = items.map((item, index) => {
       const participant = participants.find(
         (p) => p.id === item.participant_id,
@@ -179,16 +228,31 @@ export class AssessmentService {
         position: participant?.position ?? null,
         total_skor: item.total_skor,
         ranking: index + 1,
-        name: participant?.name,
+        name: participant?.name ?? null,
       };
     });
 
-    for (const row of rankingResult) {
-      const participant = participants.find((p) => p.id === row.participant_id);
-      if (participant) {
-        participant.ranking = row.ranking;
-        await this.participantRepo.save(participant);
+    // Peserta yang tidak ada di list (tidak pernah dinominasikan) → total_skor & ranking null
+    for (const participant of participants) {
+      if (!rankedIds.has(participant.id)) {
+        rankingResult.push({
+          participant_id: participant.id,
+          position: participant.position ?? null,
+          total_skor: null,
+          ranking: null,
+          name: participant.name ?? null,
+        });
       }
+    }
+
+    // Update table participant: ranking & score dari hasil assessment; yang tidak di list → null
+    for (const participant of participants) {
+      const row = rankingResult.find(
+        (r) => r.participant_id === participant.id,
+      );
+      participant.ranking = row?.ranking ?? null;
+      participant.score = row?.total_skor ?? null;
+      await this.participantRepo.save(participant);
     }
 
     return rankingResult;

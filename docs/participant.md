@@ -4,6 +4,8 @@
 
 Participant API supports **read**, **update**, and **delete** only (no create). All endpoints require **JWT authentication** and the appropriate permission: `participant:read`, `participant:update`, or `participant:delete`. IDs and `event_category_id` are **UUIDs**.
 
+**Field hasil assessment:** `ranking` dan `score` diisi dari **process ranking** (Assessment). Jika belum/tidak dinominasikan: keduanya `null`.
+
 ---
 
 ## Get All Participants
@@ -41,6 +43,8 @@ GET /api/participant?page=1&limit=10&event_id=550e8400-e29b-41d4-a716-4466554400
       "bird_name": "Bird One",
       "address": "Jakarta",
       "position": 1,
+      "ranking": 1,
+      "score": 16,
       "created_at": "2025-10-14T12:00:00.000Z",
       "updated_at": "2025-10-14T12:00:00.000Z",
       "event_category": { "id": "...", "name": "Category Name" }
@@ -87,6 +91,8 @@ GET /api/participant/event/550e8400-e29b-41d4-a716-446655440000
           "bird_name": "Bird One",
           "address": "Jakarta",
           "position": 1,
+          "ranking": 1,
+          "score": 16,
           "created_at": "...",
           "updated_at": "...",
           "event_category": { "id": "cat-uuid-1", "name": "Category A" }
@@ -121,6 +127,8 @@ GET /api/participant/event/550e8400-e29b-41d4-a716-446655440000
     "bird_name": "Bird One",
     "address": "Jakarta",
     "position": 1,
+    "ranking": 1,
+    "score": 16,
     "created_at": "2025-10-14T12:00:00.000Z",
     "updated_at": "2025-10-14T12:00:00.000Z",
     "event_category": { "id": "...", "name": "Category Name" }

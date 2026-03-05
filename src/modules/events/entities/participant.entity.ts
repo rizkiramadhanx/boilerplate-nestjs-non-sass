@@ -40,6 +40,11 @@ export class ParticipantEntity {
   @Expose({ name: 'ranking' })
   ranking: number | null;
 
+  /** Total skor dari assessment (process ranking). Null jika belum/tidak dinominasikan. */
+  @Column({ type: 'int', nullable: true })
+  @Expose({ name: 'score' })
+  score: number | null;
+
   @ManyToOne(() => EventCategoryEntity, (category) => category.participants)
   @JoinColumn({ name: 'event_category_id' })
   eventCategory: EventCategoryEntity;
