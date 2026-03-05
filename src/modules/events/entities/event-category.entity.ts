@@ -12,6 +12,7 @@ import { Exclude, Expose, Transform } from 'class-transformer';
 import { EventEntity } from './event.entity';
 import { ParticipantEntity } from './participant.entity';
 import { RegistrationEventEntity } from './registration-event.entity';
+import { AssessmentEntity } from './assessment.entity';
 
 @Entity('event_category')
 export class EventCategoryEntity {
@@ -77,6 +78,10 @@ export class EventCategoryEntity {
   @OneToMany(() => RegistrationEventEntity, (reg) => reg.eventCategory)
   @Exclude()
   registrationEvents: RegistrationEventEntity[];
+
+  @OneToMany(() => AssessmentEntity, (p) => p.eventCategory)
+  @Exclude()
+  assessmentList: AssessmentEntity[];
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   @Expose({ name: 'created_at' })

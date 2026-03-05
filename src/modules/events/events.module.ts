@@ -5,6 +5,7 @@ import { EventCategoryEntity } from './entities/event-category.entity';
 import { ParticipantEntity } from './entities/participant.entity';
 import { RegistrationEventEntity } from './entities/registration-event.entity';
 import { HistoryRegistrationEntity } from './entities/history-registration.entity';
+import { AssessmentEntity } from './entities/assessment.entity';
 import { EventsService } from './events.service';
 import { EventsUploadService } from './events-upload.service';
 import { EventCategoriesService } from './event-categories.service';
@@ -15,16 +16,19 @@ import { EventCategoriesController } from './event-categories.controller';
 import { RegistrationEventsController } from './registration-events.controller';
 import { ParticipantsService } from './participants.service';
 import { ParticipantsController } from './participants.controller';
+import { AssessmentService } from './assessment.service';
+import { AssessmentController } from './assessment.controller';
 import { LogsModule } from '../logs/logs.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       EventEntity,
-      EventCategoryEntity,
       ParticipantEntity,
       RegistrationEventEntity,
       HistoryRegistrationEntity,
+      AssessmentEntity,
+      EventCategoryEntity,
     ]),
     LogsModule,
   ],
@@ -33,6 +37,7 @@ import { LogsModule } from '../logs/logs.module';
     EventCategoriesController,
     RegistrationEventsController,
     ParticipantsController,
+    AssessmentController,
   ],
   providers: [
     EventsService,
@@ -41,6 +46,7 @@ import { LogsModule } from '../logs/logs.module';
     RegistrationEventsService,
     ParticipantsService,
     RegistrationEventsCron,
+    AssessmentService,
   ],
   exports: [
     TypeOrmModule,
@@ -48,6 +54,7 @@ import { LogsModule } from '../logs/logs.module';
     EventCategoriesService,
     RegistrationEventsService,
     ParticipantsService,
+    AssessmentService,
   ],
 })
 export class EventsModule {}

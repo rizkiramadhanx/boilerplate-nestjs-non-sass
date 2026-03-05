@@ -43,6 +43,16 @@ const ACTION_ROLES = [
     actions: ['participant:read', 'participant:update', 'participant:delete'],
   },
   {
+    name: 'assessment',
+    actions: [
+      'assessment:read',
+      'assessment:create',
+      'assessment:update',
+      'assessment:delete',
+      'assessment:process',
+    ],
+  },
+  {
     name: 'log',
     actions: ['log:read'],
   },
