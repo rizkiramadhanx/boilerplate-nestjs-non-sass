@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, FindOptionsWhere, ILike } from 'typeorm';
+import { Repository, FindOptionsWhere, ILike, Not, IsNull } from 'typeorm';
 import { instanceToPlain, plainToInstance } from 'class-transformer';
 import { ParticipantEntity } from './entities/participant.entity';
 import { EventCategoryEntity } from './entities/event-category.entity';
@@ -84,7 +84,7 @@ export class ParticipantsService {
     const result = await Promise.all(
       categories.map(async (cat) => {
         const participants = await this.participantRepo.find({
-          where: { eventCategoryId: cat.id },
+          where: { eventCategoryId: cat.id, ranking: Not(IsNull()) },
           relations: ['eventCategory'],
           order: { ranking: 'ASC', createdAt: 'DESC' },
         });

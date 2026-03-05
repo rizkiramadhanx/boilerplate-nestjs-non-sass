@@ -263,7 +263,7 @@ Jika `trx_code` tidak ditemukan: `list: []`, `status: null`.
 
 **GET** `/api/cms/participant/event/:id`
 
-Mengembalikan peserta per event, dikelompokkan per **event category**. Berguna untuk menampilkan daftar peserta di halaman detail event.
+Mengembalikan peserta per event, dikelompokkan per **event category**. Hanya peserta yang sudah memiliki ranking (hasil process), diurutkan ranking ASC.
 
 ### Path Parameters
 
@@ -290,7 +290,9 @@ Mengembalikan peserta per event, dikelompokkan per **event category**. Berguna u
           "name": "Budi",
           "bird_name": "Kacer",
           "address": "Jakarta",
-          "position": "1",
+          "position": 1,
+          "ranking": 1,
+          "score": 4,
           "event_category": { "id": "...", "name": "Kategori A" },
           "created_at": "2025-10-14T12:00:00.000Z",
           "updated_at": "2025-10-14T12:00:00.000Z"
@@ -301,7 +303,7 @@ Mengembalikan peserta per event, dikelompokkan per **event category**. Berguna u
 }
 ```
 
-Setiap item di `data` adalah satu event category dengan `event_category: { id, name }` dan array `data` berisi participant (id, name, bird_name, address, position, ranking, score, created_at, updated_at).
+Setiap item di `data` adalah satu event category dengan `event_category: { id, name }` dan array `data` berisi participant yang sudah diranking (id, name, bird_name, address, position, ranking, score, created_at, updated_at), urut ranking ASC.
 
 ---
 
