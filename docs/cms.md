@@ -325,7 +325,11 @@ Mengembalikan daftar peserta untuk **satu event category**. `:id` = event catego
   "code": 200,
   "status": "success",
   "data": {
-    "data": [
+    "name_event": "Nama Event",
+    "name_event_category": "Kategori A",
+    "date": "2025-12-01",
+    "address": "Jl. Venue No. 1, Jakarta",
+    "list": [
       {
         "id": "550e8400-e29b-41d4-a716-446655440050",
         "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
@@ -343,4 +347,12 @@ Mengembalikan daftar peserta untuk **satu event category**. `:id` = event catego
 }
 ```
 
-Format tiap item sama dengan response participant (termasuk `ranking`, `score` dari hasil assessment). Tidak memerlukan autentikasi.
+| Field               | Keterangan |
+| ------------------- | ---------- |
+| name_event          | Nama event (dari event) |
+| name_event_category| Nama kategori event |
+| date                | Tanggal event (YYYY-MM-DD) |
+| address             | Alamat/lokasi event |
+| list                | Array peserta untuk kategori ini (tanpa field `event_category`). Tiap item: id, event_category_id, name, bird_name, address, position, ranking, score, created_at, updated_at. |
+
+Tidak memerlukan autentikasi.

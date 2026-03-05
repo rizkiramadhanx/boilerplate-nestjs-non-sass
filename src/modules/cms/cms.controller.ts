@@ -82,6 +82,6 @@ export class CmsController {
   ) {
     const data =
       await this.cmsService.getParticipantsByEventCategory(id);
-    return createSuccessResponse('OK', { data });
+    return createSuccessResponse('OK', data);
   }
 }

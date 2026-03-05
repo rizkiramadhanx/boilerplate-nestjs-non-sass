@@ -96,13 +96,48 @@ export class CmsService {
 
   /**
    * Public: get participants by event category ID.
+   * Return: { name_event, name_event_category, date, address, list } (list = participants, tanpa field event_category).
    */
   async getParticipantsByEventCategory(eventCategoryId: string) {
-    const result = await this.participantsService.findAll(
+    const category = await this.eventCategoriesService.findOne(eventCategoryId);
+    const event = category.event as Record<string, unknown> | null;
+    const name_event = event?.name ?? null;
+    const date =
+      event?.date != null
+        ? typeof event.date === 'string'
+          ? (event.date as string).slice(0, 10)
+          : ((event.date as Date)?.toISOString?.()?.slice(0, 10) ?? null)
+        : null;
+    const address = (event?.address as string) ?? null;
+    const name_event_category = (category.name as string) ?? null;
+
+    const { data: rawList } = await this.participantsService.findAll(
       { page: 1, limit: 1000 },
       eventCategoryId,
     );
-    return result.data;
+    const list = rawList
+      .map((p: Record<string, unknown>) => {
+        const out = { ...p };
+        delete out.event_category;
+        return out;
+      })
+      .sort((a, b) => {
+        const da = a.created_at
+          ? new Date(a.created_at as string).getTime()
+          : 0;
+        const db = b.created_at
+          ? new Date(b.created_at as string).getTime()
+          : 0;
+        return db - da;
+      });
+
+    return {
+      name_event,
+      name_event_category,
+      date,
+      address,
+      list,
+    };
   }
 
   /**

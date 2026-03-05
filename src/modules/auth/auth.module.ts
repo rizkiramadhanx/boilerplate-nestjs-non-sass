@@ -31,9 +31,9 @@ import { LogsModule } from '../logs/logs.module';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get('JWT_SECRET'),
+        secret: configService.get('config.jwt.secret'),
         signOptions: {
-          expiresIn: configService.get('JWT_EXPIRES_IN') || '3600s',
+          expiresIn: configService.get('config.jwt.expiresIn') || '3600s',
         },
       }),
       inject: [ConfigService],
@@ -41,9 +41,9 @@ import { LogsModule } from '../logs/logs.module';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get('JWT_SECRET_REFRESH'),
+        secret: configService.get('config.refresh.secret'),
         signOptions: {
-          expiresIn: configService.get('JWT_EXPIRES_IN_REFRESH'),
+          expiresIn: configService.get('config.refresh.expiresIn'),
         },
       }),
       inject: [ConfigService],
@@ -65,9 +65,9 @@ import { LogsModule } from '../logs/logs.module';
       provide: 'REFRESH_TOKEN_SERVICE',
       useFactory: async (configService: ConfigService) => {
         const jwtService = new JwtService({
-          secret: configService.get('JWT_SECRET_REFRESH'),
+          secret: configService.get('config.refresh.secret'),
           signOptions: {
-            expiresIn: configService.get('JWT_EXPIRES_IN_REFRESH'),
+            expiresIn: configService.get('config.refresh.expiresIn'),
           },
         });
         return jwtService;
