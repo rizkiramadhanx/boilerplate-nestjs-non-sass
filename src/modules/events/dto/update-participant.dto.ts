@@ -31,4 +31,9 @@ export class UpdateParticipantDto {
   @IsInt()
   @Min(0)
   position?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  ranking?: number | null;
 }

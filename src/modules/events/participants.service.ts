@@ -108,11 +108,13 @@ export class ParticipantsService {
     const p = await this.participantRepo.findOne({ where: { id } });
     if (!p) throw new NotFoundException('Participant not found');
 
-    if (dto.event_category_id !== undefined) p.eventCategoryId = dto.event_category_id;
+    if (dto.event_category_id !== undefined)
+      p.eventCategoryId = dto.event_category_id;
     if (dto.name !== undefined) p.name = dto.name;
     if (dto.bird_name !== undefined) p.birdName = dto.bird_name;
     if (dto.address !== undefined) p.address = dto.address;
     if (dto.position !== undefined) p.position = dto.position;
+    if (dto.ranking !== undefined) p.ranking = dto.ranking;
 
     const updated = await this.participantRepo.save(p);
     const withCategory = await this.participantRepo.findOne({

@@ -36,6 +36,10 @@ export class ParticipantEntity {
   @Expose({ name: 'position' })
   position: number | null;
 
+  @Column({ type: 'int', nullable: true })
+  @Expose({ name: 'ranking' })
+  ranking: number | null;
+
   @ManyToOne(() => EventCategoryEntity, (category) => category.participants)
   @JoinColumn({ name: 'event_category_id' })
   eventCategory: EventCategoryEntity;

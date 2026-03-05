@@ -92,10 +92,7 @@ export class ParticipantsController {
         statusCode: HttpStatus.OK,
       });
       res.status(HttpStatus.OK);
-      return createSuccessResponse(
-        'Get participants by event success',
-        data,
-      );
+      return createSuccessResponse('Get participants by event success', data);
     } catch (err) {
       console.error('Failed get participants by event', err);
       await this.logsService.createLog({
@@ -138,10 +135,7 @@ export class ParticipantsController {
         statusCode: HttpStatus.NOT_FOUND,
       });
       res.status(HttpStatus.NOT_FOUND);
-      return createErrorResponse(
-        'Participant not found',
-        HttpStatus.NOT_FOUND,
-      );
+      return createErrorResponse('Participant not found', HttpStatus.NOT_FOUND);
     }
   }
 
@@ -198,10 +192,7 @@ export class ParticipantsController {
         statusCode: HttpStatus.OK,
       });
       res.status(HttpStatus.OK);
-      return createSuccessResponse(
-        'Participant deleted successfully',
-        result,
-      );
+      return createSuccessResponse('Participant deleted successfully', result);
     } catch (err) {
       console.error('Failed delete participant', err);
       await this.logsService.createLog({
