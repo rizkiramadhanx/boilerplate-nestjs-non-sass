@@ -356,3 +356,88 @@ Mengembalikan daftar peserta untuk **satu event category**. `:id` = event catego
 | list                | Array peserta untuk kategori ini (tanpa field `event_category`). Tiap item: id, event_category_id, name, bird_name, address, position, ranking, score, created_at, updated_at. |
 
 Tidak memerlukan autentikasi.
+
+---
+
+## Get Event Category Winner (Rekap Ajuan Juri + Daftar Pemenang)
+
+**GET** `/api/cms/participant/event-category-winner/:id`
+
+Mengembalikan data untuk tampilan pemenang: info event, **rekap ajuan juri** (nama juri + pengajuan nominasi), dan **daftar pemenang** (participant dengan ranking, urut peringkat). Sesuai tampilan layar "Rekap Ajuan Juri" dan Rekap Point.
+
+### Path Parameters
+
+| Parameter | Tipe          | Keterangan           |
+| --------- | ------------- | --------------------- |
+| id        | string (UUID) | Event category ID    |
+
+### Response
+
+```json
+{
+  "message": "OK",
+  "code": 200,
+  "status": "success",
+  "data": {
+    "name_event": "WIJAYA KUSUMA EXCLUSIVE",
+    "name_event_category": "URAI BATU B PERSAUDARAAN",
+    "date": "2025-06-22",
+    "address": "Jl. Venue No. 1, Cilacap",
+    "rekap_ajuan_juri": [
+      {
+        "name": "Juri A",
+        "pengajuan_nominasi": [14, 7, 23, 3, 2]
+      },
+      {
+        "name": "Juri B",
+        "pengajuan_nominasi": [14, 3, 6, 23, 7]
+      },
+      {
+        "name": "Juri C",
+        "pengajuan_nominasi": [14, 23, 6, 2, 17]
+      },
+      {
+        "name": "Juri D",
+        "pengajuan_nominasi": [14, 3, 23, 21, 2]
+      }
+    ],
+    "list": [
+      {
+        "id": "550e8400-e29b-41d4-a716-446655440050",
+        "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
+        "name": "Pemenang 1",
+        "bird_name": "Kacer",
+        "address": "Jakarta",
+        "position": 14,
+        "ranking": 1,
+        "score": 4,
+        "created_at": "2025-10-14T12:00:00.000Z",
+        "updated_at": "2025-10-14T12:00:00.000Z"
+      },
+      {
+        "id": "550e8400-e29b-41d4-a716-446655440051",
+        "event_category_id": "550e8400-e29b-41d4-a716-446655440020",
+        "name": "Pemenang 2",
+        "bird_name": "Murai",
+        "address": "Bandung",
+        "position": 23,
+        "ranking": 2,
+        "score": 3,
+        "created_at": "2025-10-14T12:00:00.000Z",
+        "updated_at": "2025-10-14T12:00:00.000Z"
+      }
+    ]
+  }
+}
+```
+
+| Field               | Keterangan |
+| ------------------- | ---------- |
+| name_event          | Nama event |
+| name_event_category | Nama kategori event |
+| date                | Tanggal event (YYYY-MM-DD) |
+| address             | Alamat/lokasi event |
+| rekap_ajuan_juri    | Array per juri: `name` (label juri), `pengajuan_nominasi` (array position peserta yang dinominasikan). |
+| list                | Daftar pemenang: hanya participant yang punya `ranking` (hasil process), urut per ranking. Tiap item format sama participant (id, name, bird_name, position, ranking, score, ...). |
+
+Tidak memerlukan autentikasi.

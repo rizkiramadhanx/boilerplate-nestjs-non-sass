@@ -6,6 +6,7 @@ import { EventEntity } from '../events/entities/event.entity';
 import { RegistrationEventsService } from '../events/registration-events.service';
 import { ParticipantsService } from '../events/participants.service';
 import { EventCategoriesService } from '../events/event-categories.service';
+import { AssessmentService } from '../events/assessment.service';
 import { RegisterEventDto } from './dto/register-event.dto';
 
 export type CmsEventFilter = 'all' | 'ended' | 'akan_mulai';
@@ -45,6 +46,7 @@ export class CmsService {
     private readonly registrationEventsService: RegistrationEventsService,
     private readonly participantsService: ParticipantsService,
     private readonly eventCategoriesService: EventCategoriesService,
+    private readonly assessmentService: AssessmentService,
   ) {}
 
   /**
@@ -136,6 +138,55 @@ export class CmsService {
       name_event_category,
       date,
       address,
+      list,
+    };
+  }
+
+  /**
+   * Public: get event category winner view (rekap ajuan juri + daftar pemenang).
+   * Return: name_event, name_event_category, date, address, rekap_ajuan_juri (juri + pengajuan_nominasi), list (pemenang urut ranking).
+   */
+  async getEventCategoryWinner(eventCategoryId: string) {
+    const category = await this.eventCategoriesService.findOne(eventCategoryId);
+    const event = category.event as Record<string, unknown> | null;
+    const name_event = event?.name ?? null;
+    const date =
+      event?.date != null
+        ? typeof event.date === 'string'
+          ? (event.date as string).slice(0, 10)
+          : ((event.date as Date)?.toISOString?.()?.slice(0, 10) ?? null)
+        : null;
+    const address = (event?.address as string) ?? null;
+    const name_event_category = (category.name as string) ?? null;
+
+    const assessments =
+      await this.assessmentService.findByEventCategory(eventCategoryId);
+    const rekap_ajuan_juri = assessments.map((a) => ({
+      name: a.name ?? null,
+      pengajuan_nominasi: Array.isArray(a.value) ? a.value : [],
+    }));
+
+    const { data: rawList } = await this.participantsService.findAll(
+      { page: 1, limit: 1000 },
+      eventCategoryId,
+    );
+    const withRanking = (rawList as Record<string, unknown>[]).filter(
+      (p) => p.ranking != null,
+    );
+    const list = withRanking
+      .map((p) => {
+        const out = { ...p };
+        delete out.event_category;
+        return out;
+      })
+      .sort((a, b) => (a.ranking as number) - (b.ranking as number));
+
+    return {
+      name_event,
+      name_event_category,
+      date,
+      address,
+      rekap_ajuan_juri,
       list,
     };
   }

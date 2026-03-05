@@ -77,11 +77,17 @@ export class CmsController {
    * Public API: get participants by event category ID. No auth required.
    */
   @Get('participant/event-category/:id')
-  async getParticipantsByEventCategory(
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
-    const data =
-      await this.cmsService.getParticipantsByEventCategory(id);
+  async getParticipantsByEventCategory(@Param('id', ParseUUIDPipe) id: string) {
+    const data = await this.cmsService.getParticipantsByEventCategory(id);
+    return createSuccessResponse('OK', data);
+  }
+
+  /**
+   * Public API: get event category winner (rekap ajuan juri + daftar pemenang). No auth required.
+   */
+  @Get('participant/event-category-winner/:id')
+  async getEventCategoryWinner(@Param('id', ParseUUIDPipe) id: string) {
+    const data = await this.cmsService.getEventCategoryWinner(id);
     return createSuccessResponse('OK', data);
   }
 }
