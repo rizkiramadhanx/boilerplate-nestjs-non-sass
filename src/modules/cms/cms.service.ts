@@ -95,6 +95,17 @@ export class CmsService {
   }
 
   /**
+   * Public: get participants by event category ID.
+   */
+  async getParticipantsByEventCategory(eventCategoryId: string) {
+    const result = await this.participantsService.findAll(
+      { page: 1, limit: 1000 },
+      eventCategoryId,
+    );
+    return result.data;
+  }
+
+  /**
    * Public: get event categories by event ID.
    */
   async getEventCategoriesByEvent(eventId: string) {

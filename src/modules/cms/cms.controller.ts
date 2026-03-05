@@ -72,4 +72,16 @@ export class CmsController {
     const data = await this.cmsService.getParticipantsByEvent(id);
     return createSuccessResponse('OK', data);
   }
+
+  /**
+   * Public API: get participants by event category ID. No auth required.
+   */
+  @Get('participant/event-category/:id')
+  async getParticipantsByEventCategory(
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    const data =
+      await this.cmsService.getParticipantsByEventCategory(id);
+    return createSuccessResponse('OK', { data });
+  }
 }
