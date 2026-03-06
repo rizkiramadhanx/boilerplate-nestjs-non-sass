@@ -46,9 +46,14 @@ Backend **NestJS** untuk aplikasi Gantangan. Menggunakan **PostgreSQL** dengan *
 
 3. Salin file env dan isi nilai yang sesuai:
 
-   ```bash
-   cp .env.example .env
-   ```
+   - Untuk **development** (Docker dev):
+     ```bash
+     cp .env.example .env.dev
+     ```
+   - Untuk **production** (Docker prod / lokal):
+     ```bash
+     cp .env.example .env
+     ```
 
 ## Konfigurasi
 
@@ -101,23 +106,23 @@ Aplikasi berjalan di `http://localhost:3000` (atau nilai `PORT` di `.env`).
 
 ## Docker
 
-Compose hanya menjalankan aplikasi; database memakai yang sudah ada (atur `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` di `.env`).
+Compose hanya menjalankan aplikasi; database memakai yang sudah ada (atur `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` di file env yang sesuai).
 
-Pastikan file `.env` sudah ada (salin dari `.env.example`) dan berisi koneksi database yang benar.
+Port dikonfigurasi via variabel `PORT` di file env (default: `4000`).
 
-**Production:**
+**Production** — menggunakan `.env`:
 
 ```bash
 docker compose up -d
 ```
 
-**Development (hot-reload):**
+**Development (hot-reload)** — menggunakan `.env.dev`:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 ```
 
-App berjalan di `http://localhost:4000`.
+App berjalan di `http://localhost:<PORT>` (sesuai nilai `PORT` di file env masing-masing).
 
 ### Deploy ke VPS (GitHub Actions)
 
