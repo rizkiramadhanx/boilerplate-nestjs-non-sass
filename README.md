@@ -16,7 +16,7 @@
 
 ## Environment Variables
 
-Buat file `.env.dev` di root project dengan isi berikut:
+Buat file `.env.dev` (untuk dev) dan `.env` (untuk production) di root project dengan isi berikut:
 
 ```env
 DB_HOST=
