@@ -9,19 +9,11 @@ import { RolesModule } from './modules/roles/roles.module';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { MailModule } from './modules/mailer/mailer.module';
 import { LogsModule } from './modules/logs/logs.module';
-import { EventsModule } from './modules/events/events.module';
-import { DashboardModule } from './modules/dashboard/dashboard.module';
-import { CmsModule } from './modules/cms/cms.module';
-import { FinancialModule } from './modules/financial/financial.module';
 
 @Module({
   imports: [
     ScheduleModule.forRoot(),
     LogsModule,
-    EventsModule,
-    DashboardModule,
-    CmsModule,
-    FinancialModule,
     AuthModule,
     UsersModule,
     MailModule,
