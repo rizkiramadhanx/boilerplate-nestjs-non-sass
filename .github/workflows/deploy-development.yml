@@ -1,0 +1,55 @@
+name: Deploy Development
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required secrets
+        run: |
+          if [ -z "${{ secrets.HOST }}" ]; then
+            echo "::error::Secret HOST is missing or empty."
+            exit 1
+          fi
+          if [ -z "${{ secrets.USERNAME }}" ]; then
+            echo "::error::Secret USERNAME is missing or empty."
+            exit 1
+          fi
+          echo "Required secrets are set."
+
+      - name: Deploy to VPS
+        id: deploy
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          port: ${{ secrets.PORT || 22 }}
+          password: ${{ secrets.PASSWORD }}
+          script_timeout: 10m
+          script: |
+            set -e
+            cd /home/ubuntu/development/kubik-gold/kubik-gold-service || { echo "::error::Path tidak ditemukan"; exit 1; }
+            git fetch origin
+            git checkout development
+            git pull origin development
+            sudo docker compose --env-file .env.dev -f docker-compose.dev.yml build --no-cache
+            sudo docker compose --env-file .env.dev -f docker-compose.dev.yml up -d
+            sleep 5
+            sudo docker compose --env-file .env.dev -f docker-compose.dev.yml ps
+            echo "--- Log app (10 baris terakhir) ---"
+            sudo docker compose --env-file .env.dev -f docker-compose.dev.yml logs --tail=10 app || true
+
+      - name: Show logs on failure
+        if: failure()
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          port: ${{ secrets.PORT || 22 }}
+          password: ${{ secrets.PASSWORD }}
+          script: |
+            cd /home/ubuntu/development/kubik-gold/kubik-gold-service 2>/dev/null && echo "=== docker compose ps ===" && sudo docker compose --env-file .env.dev -f docker-compose.dev.yml ps && echo "=== docker compose logs app (last 50) ===" && sudo docker compose --env-file .env.dev -f docker-compose.dev.yml logs --tail=50 app || echo "Tidak bisa ambil log."

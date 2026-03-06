@@ -1,4 +1,4 @@
-name: Deploy to VPS
+name: Deploy Production
 
 on:
   push:
@@ -13,8 +13,6 @@ jobs:
         run: |
           if [ -z "${{ secrets.HOST }}" ]; then
             echo "::error::Secret HOST is missing or empty."
-            echo "Tambahkan di Settings > Secrets and variables > Actions."
-            echo "Nama harus persis: HOST (huruf besar semua)."
             exit 1
           fi
           if [ -z "${{ secrets.USERNAME }}" ]; then
@@ -34,7 +32,8 @@ jobs:
           script_timeout: 10m
           script: |
             set -e
-            cd /home/ubuntu/production/kubik-gold-service || { echo "::error::Path tidak ditemukan: /home/ubuntu/production/kubik-gold-service"; exit 1; }
+            cd /home/ubuntu/development/kubik-gold/kubik-gold-service || { echo "::error::Path tidak ditemukan"; exit 1; }
+            git checkout main
             git pull
             sudo docker compose build --no-cache
             sudo docker compose up -d
@@ -52,4 +51,4 @@ jobs:
           port: ${{ secrets.PORT || 22 }}
           password: ${{ secrets.PASSWORD }}
           script: |
-            cd /home/ubuntu/production/kubik-gold-service 2>/dev/null && echo "=== docker compose ps ===" && sudo docker compose ps && echo "=== docker compose logs app (last 50) ===" && sudo docker compose logs --tail=50 app || echo "Tidak bisa ambil log (path salah atau docker belum jalan)."
+            cd /home/ubuntu/development/kubik-gold/kubik-gold-service 2>/dev/null && echo "=== docker compose ps ===" && sudo docker compose ps && echo "=== docker compose logs app (last 50) ===" && sudo docker compose logs --tail=50 app || echo "Tidak bisa ambil log."
