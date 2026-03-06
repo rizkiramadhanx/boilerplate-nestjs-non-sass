@@ -4,7 +4,7 @@ import { createSuccessResponse } from './common/type/response';
 @Injectable()
 export class AppService {
   getHello() {
-    return createSuccessResponse('Hallo Kontrpol', {
+    return createSuccessResponse('Ini main kubik gold', {
       message: 'Hallo Semua Gais',
     });
   }
