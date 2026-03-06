@@ -2,7 +2,7 @@ name: Deploy Development
 
 on:
   push:
-    branches: [dev]
+    branches: [development]
   workflow_dispatch:
 
 jobs:
