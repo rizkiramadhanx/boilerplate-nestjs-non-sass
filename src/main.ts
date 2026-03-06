@@ -34,7 +34,7 @@ async function bootstrap() {
 
         // development
         'https://kubik-gold.kubikcreative.my.id',
-        'https://dashboard.kubikcreative.my.id',
+        'https://kubik-gold-dev.kubikcreative.my.id',
       ];
 
       if (allowedOrigins.includes(origin)) {
