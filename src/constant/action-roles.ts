@@ -8,6 +8,7 @@ const ACTION_ROLES = [
     actions: ['user:create', 'user:read', 'user:update', 'user:delete'],
   },
   {
+    // log
     name: 'log',
     actions: ['log:read'],
   },
