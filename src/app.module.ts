@@ -9,6 +9,7 @@ import { RolesModule } from './modules/roles/roles.module';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { MailModule } from './modules/mailer/mailer.module';
 import { LogsModule } from './modules/logs/logs.module';
+import { ItemsModule } from './modules/items/items.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { LogsModule } from './modules/logs/logs.module';
     UsersModule,
     MailModule,
     RolesModule,
+    ItemsModule,
   ],
   controllers: [AppController],
   providers: [

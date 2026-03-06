@@ -11,6 +11,23 @@ const ACTION_ROLES = [
     name: 'log',
     actions: ['log:read'],
   },
+  {
+    name: 'item',
+    actions: ['item:create', 'item:read', 'item:update', 'item:delete'],
+  },
+  {
+    name: 'category',
+    actions: [
+      'category:create',
+      'category:read',
+      'category:update',
+      'category:delete',
+    ],
+  },
+  {
+    name: 'brand',
+    actions: ['brand:create', 'brand:read', 'brand:update', 'brand:delete'],
+  },
 ];
 
 export default ACTION_ROLES;
