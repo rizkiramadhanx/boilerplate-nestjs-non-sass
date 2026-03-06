@@ -2,7 +2,7 @@
 # Usage: docker compose -f docker-compose.dev.yml up
 
 services:
-  kubik-gold-service:
+  kubik-gold-service-dev:
     build:
       context: .
       dockerfile: Dockerfile.dev
