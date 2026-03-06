@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Gantangan Service API",
-    "description": "Collection API Backend Gantangan. NestJS + PostgreSQL.\n\n**Cara pakai:**\n1. Set variable `base_url` (default: http://localhost:3000).\n2. Login via **Auth > Login** — script test akan menyimpan `access_token` ke variable collection.\n3. Endpoint lain (kecuali register, login, verify) butuh header: `Authorization: Bearer {{access_token}}`.",
+    "name": "Kubik Gold Service API",
+    "description": "Collection API Backend Kubik Gold. NestJS + PostgreSQL.\n\n**Cara pakai:**\n1. Set variable `base_url` (default: http://localhost:3000).\n2. Login via **Auth > Login** — script test akan menyimpan `access_token` ke variable collection.\n3. Endpoint lain (kecuali register, login, verify) butuh header: `Authorization: Bearer {{access_token}}`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

@@ -3,7 +3,7 @@
 # Pastikan .env berisi DB_HOST, DB_USERNAME, DB_PASSWORD, DB_NAME (database yang sudah ada).
 
 services:
-  app:
+  kubik-gold-service:
     build:
       context: .
       dockerfile: Dockerfile.dev

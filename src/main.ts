@@ -33,7 +33,7 @@ async function bootstrap() {
         'http://localhost:4321',
 
         // development
-        'https://gantangan.kubikcreative.my.id',
+        'https://kubik-gold.kubikcreative.my.id',
         'https://dashboard.kubikcreative.my.id',
       ];
 
