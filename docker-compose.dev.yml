@@ -1,6 +1,5 @@
-# Development override: run app in dev mode with hot-reload.
-# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
-# Pastikan .env berisi DB_HOST, DB_USERNAME, DB_PASSWORD, DB_NAME (database yang sudah ada).
+# Development: same as production but uses .env.dev
+# Usage: docker compose -f docker-compose.dev.yml up
 
 services:
   kubik-gold-service:
@@ -9,17 +8,29 @@ services:
       dockerfile: Dockerfile.dev
     ports:
       - "${PORT:-4000}:4000"
+    volumes:
+      - app_uploads:/usr/src/app/uploads
     environment:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT:-5432}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
-      NODE_ENV: development
+      NODE_ENV: production
       PORT: 4000
+      FRONT_END_URL: ${FRONT_END_URL:-http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      JWT_SECRET_REFRESH: ${JWT_SECRET_REFRESH}
+      JWT_EXPIRES_IN_REFRESH: ${JWT_EXPIRES_IN_REFRESH:-7d}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     env_file:
       - .env.dev
-    volumes:
-      - .:/usr/src/app
-      - /usr/src/app/node_modules
-    command: npm run start:dev
+    restart: unless-stopped
+
+volumes:
+  app_uploads:
